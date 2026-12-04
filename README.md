@@ -89,7 +89,12 @@ Spielmodi, Timer (Antippen 10 s, Hinschreiben/Stellen 15 s), Torjubel, Sterne un
 
 Im Startbildschirm bei **„Was üben wir?“** auf **📝 Lernwörter** tippen.
 
-**Welche Lernwörter?** Die Listen (z.B. Lernwörter 9, 10, 11) einzeln an- oder abwählen.
+**Welche Lernwörter?** Die Wörter sind in drei Abschnitte gegliedert:
+- **1. Klasse** – alle 32 Wortgruppen als ein Paket („1. Klasse komplett“, 139 Wörter) zum Auffrischen.
+- **2. Klasse – Arbeitsheft (blaue Kästchen)** – Gruppen 1–15, jede mit ihrem Thema (z.B. „9 · nn / ll / ss“, „13 · -d / -g“).
+- **2. Klasse – Lernwörter-Heft** – Gruppen 1–30.
+
+Jede Gruppe lässt sich einzeln antippen; „Alle“ und „Keine“ wählen einen ganzen Abschnitt. Vorausgewählt sind die aktuellen Gruppen (Arbeitsheft 9, 10, 11 und Heft 8).
 
 **Übungen:**
 - 🔠 **Groß oder klein?** – zwei Schreibweisen, die richtige antippen. Das Wort wird vorgelesen.
@@ -98,27 +103,26 @@ Im Startbildschirm bei **„Was üben wir?“** auf **📝 Lernwörter** tippen.
 - ✏️ **Merkwort schreiben** – das Wort wird 4 Sekunden gezeigt und vorgelesen, dann verschwindet es und wird selbst eingetippt (Groß-/Kleinschreibung zählt).
 - 🎲 **Gemischt** – alles durcheinander.
 
-**Besonderheit:** Auf Wunsch nur eine Rechtschreib-Besonderheit üben: langes i (ie), ck oder k, tz oder z, b/p · d/t · g/k, s · ss · ß, Dehnungs-h, ä/äu, doppelter Mitlaut, v oder f, st/sp. Angeboten werden nur Besonderheiten, die in den gewählten Listen vorkommen.
+**Besonderheit:** Auf Wunsch nur eine Rechtschreib-Besonderheit üben: langes i (ie), ck oder k, tz oder z, b/p · d/t · g/k, s · ss · ß, Dehnungs-h, ä/e · äu/eu, Ö · Ü, C · Qu · X · Y, -en · -el · -er, doppelter Mitlaut, v oder f, st/sp. Angeboten werden nur Besonderheiten, die in den gewählten Listen vorkommen.
 
 Nach jeder Antwort erscheint ein **💡 Merk-Tipp** (z.B. „Verlängern: Hun-de → d“). Falsch geschriebene Wörter kommen in den nächsten Spielen öfter wieder. Sterne, Sticker, Spielmodi und Timer (Antippen 12 s, Schreiben 30 s) funktionieren wie beim 1x1.
 
 **Wörter eintragen:** Eltern-Bereich → **📝 Lernwörter bearbeiten**. Format:
 
 ```
-# Lernwörter 9
-der Ba[ll]
-das Wa[ss]er
-kö[nn]en – es ka[nn]
-
-# Lernwörter 10
-das Zi[mm]er
-la[ss]en – er l[ä][ss]t
-i[mm]er
+## 2. Klasse – Arbeitsheft (blaue Kästchen)
+# 16 · ck / tz *
+der Zu[ck]er, die Ka[tz]e
+ba[ck]en – er bä[ck]t
+sie {fr[eu]t} sich
 ```
 
-Jede Liste beginnt mit `#` und ihrem Namen, darunter ein Wort pro Zeile – genau so geschrieben, wie es richtig ist. Die knifflige Stelle steht in eckigen Klammern; ohne Klammern sucht das Spiel sie selbst. Ein Begleitwort davor (der/die/das, er/sie/es …) wird als Hinweis angezeigt, z.B. „sie i_t“; mehrere Formen in einer Zeile werden mit „–“ getrennt und als eigene Wörter geübt.
+- `## Name` beginnt einen Abschnitt, `# Name` eine Wortgruppe; ein `*` am Ende wählt sie automatisch aus.
+- Wörter mit Komma oder „–“ trennen, genau so geschrieben, wie es richtig ist.
+- Die knifflige Stelle steht in eckigen Klammern `[ ]`; ohne Klammern sucht das Spiel sie selbst.
+- Begleitwörter davor (der/die/das, er/sie/es, am …) werden als Hinweis angezeigt, z.B. „sie i_t“. Mit `{ }` lässt sich das geübte Wort festlegen, wenn danach noch etwas steht („sie {freut} sich“).
 
-Mitgeliefert sind **Lernwörter 9** (nn / ll / ss) und **Lernwörter 10** (ff / mm / ss). Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Listen stehen in [`index.html`](index.html) bei `DEFAULT_WORD_TEXT`.
+Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Listen stehen in [`index.html`](index.html) bei `DEFAULT_WORD_TEXT` – dort neue Gruppen ergänzen, damit sie auf allen Geräten erscheinen.
 
 **🔁 Knifflige Aufgaben kommen wieder:** Was ein Kind falsch beantwortet, kommt in den nächsten Spielen öfter dran (markiert mit „🔁 Übungsaufgabe“), bis es zweimal richtig gelöst wurde.
 

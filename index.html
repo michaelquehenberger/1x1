@@ -1177,6 +1177,53 @@
         .word-input:disabled { border-color: var(--gray-3); opacity: 0.6; }
         .word-input.correct, .word-input.wrong { border-color: transparent; }
 
+        .wl-section { margin-bottom: 14px; text-align: left; }
+        .wl-section:last-child { margin-bottom: 0; }
+
+        .wl-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 4px 8px 4px;
+        }
+
+        .wl-actions button {
+            font-size: 13px;
+            padding: 4px 12px;
+            min-height: 32px;
+            margin-left: 6px;
+            background: var(--card);
+            color: var(--blue-accessible);
+            border-radius: var(--radius-pill);
+        }
+
+        .wl-actions button:disabled { color: var(--label-2); cursor: default; }
+
+        .wl-chips { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+        .wl-actions { display: flex; flex-shrink: 0; }
+        .wl-chips.single { grid-template-columns: 1fr; }
+
+        .chip.wl-chip {
+            font-size: 17px;
+            text-align: left;
+            border-radius: var(--radius-lg);
+            line-height: 1.25;
+            padding: 8px 12px;
+        }
+
+        .chip.wl-chip small {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--label-2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .word-editor { margin-top: 16px; }
         .word-editor summary { cursor: pointer; text-align: center; color: var(--blue-accessible); font-weight: 600; }
 
@@ -1274,6 +1321,8 @@
             .goals { font-size: 28px; }
             .round-box { min-width: 52px; font-size: 13px; }
             .avatar-md { width: 42px; height: 42px; }
+            .chip.wl-chip { font-size: 15px; padding: 8px 10px; }
+            .wl-chips { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
         }
     </style>
 </head>
@@ -1349,7 +1398,7 @@
 
         <div class="setup-section words-only">
             <strong class="sec-title" data-t="Welche Lernwörter?"></strong>
-            <div class="table-picker"><div class="chips" id="wordlist-chips"></div></div>
+            <div class="table-picker"><div id="wordlist-chips"></div></div>
             <div class="rule-hint" id="wordlist-info"></div>
         </div>
 
@@ -2580,24 +2629,140 @@
     const WORD_SHOW_MS = 4000;       // So lange ist das Merkwort sichtbar
 
     // Mitgelieferte Listen. Format: "# Name", dann ein Wort pro Zeile; [ ] markiert die knifflige Stelle.
-    const DEFAULT_WORD_TEXT = `# Lernwörter 9
-der Ba[ll]
-das Wa[ss]er
-kö[nn]en – es ka[nn]
-re[nn]en – es re[nn]t
-wo[ll]en – sie wi[ll]
-so[ll]en – er so[ll]
-ro[ll]en – es ro[ll]t
-ste[ll]en – sie ste[ll]t
+    // Mitgelieferte Listen. Format (siehe README):
+    //   ## Abschnitt          – Überschrift einer Gruppe von Listen
+    //   # Name *              – eine Liste; * = vorausgewählt
+    //   der Ba[ll]            – ein Wort; [ ] = knifflige Stelle, Begleitwort davor als Hinweis
+    //   können – es ka[nn]    – mehrere Formen mit "–" oder "," trennen
+    //   sie {fr[eu]t} sich    – { } = das geübte Wort, der Rest ist Hinweis
+    const DEFAULT_WORD_TEXT = `## 1. Klasse
+# 1. Klasse komplett
+im, Mimi
+Lama, Alm, mal
+Lola, Omi, Mio
+los, also, Salami
+es, Esel, alles, Semmel
+nass, lesen, Sonne, Nase
+um, muss, nun, uns
+Tante, Ente, tun, unten
+Turm, Torte, Rose, mir
+wer, warten, Wurst, Wort
+mich, wach, Nacht
+das, du, Dame, Dose
+schon, schwer, Schal, Tisch
+Frosch, fremd, Fenster, frech
+das Ei, nein, leise, reich, die Reise
+das Auto, die M[äu]se, schauen, laufen, auch
+das Haus, hoch, sehr, der Hase, die Hand
+der Bub, die Blume, bald, bunt, bauen
+der Garten, das Glas, genug, gut, gern
+das M[ä]dchen, [ä]ndern, der L[ö]we, h[ö]ren, sch[ö]n
+der Kaktus, das Kind, kaufen, kalt, krank
+die Pause, der Papa, plaudern, planen, prima
+der M[ü]ll, [ü]ben, bl[ü]hen, die Gro[ß]mutter, hei[ß]
+der Zug, das Zebra, die Polizei, zum, ganz
+n[ie], w[ie]der, die L[ie]der, das T[ie]r, der S[ie]g
+der [V]ogel, das Kla[v]ier, die [V]ase, [v]on, bra[v]
+[st]ark, die [St]ra[ß]e, [st]ehen, der [Sp]a[ß], [sp]ielen
+das Jahr, jemand, jubeln, der Jaguar, der J[ä]ger
+das F[eu]er, der Fr[eu]nd, h[eu]te, n[eu]n, t[eu]er
+die [Qu]elle, das [Qu]iz, [qu]ieken, be[qu]em
+der [C]ent, der [C]omputer, der [C]omic, [c]ool, [c]lever
+die He[x]e, mi[x]en, bo[x]en, das Bab[y], die Part[y]
 
-# Lernwörter 10
-das Zi[mm]er
-ko[mm]en – sie ko[mm]t
-tre[ff]en – er tri[ff]t
-fre[ss]en – es fri[ss]t
-e[ss]en – sie i[ss]t
-la[ss]en – er l[ä][ss]t
-i[mm]er`;
+## 2. Klasse – Arbeitsheft (blaue Kästchen)
+# 1 · Nomen
+das Heft, die Tafel, die Lampe, die Farbe, der Pinsel
+# 2 · -en / -el
+der Apf[el], der Bod[en], der Mant[el], der Ig[el], der Gart[en], der Reg[en], dunk[el]
+# 3 · -er
+die Mu[tt][er], der Vat[er], die Schwest[er], der Brud[er], das Kind – die Kind[er], der Kat[er]
+# 4 · Sp / St
+der [St]ift, der [St]ern, die [St]unde, der [Sp]ort, [st]ehen – er [st]eht, [sp]aren – sie [sp]art, [st]olz
+# 5 · Eu / eu
+der [Eu]ro, der Fr[eu]nd, die Fr[eu]ndin, die L[eu]te, sich fr[eu]en, sie {fr[eu]t} sich, t[eu]er, n[eu], h[eu]te
+# 6 · V / v
+der [V]ogel, der No[v]ember, das Kla[v]ier, [v]ier, [v]iel – [v]iele, [v]orne, [v]oll
+# 7 · ie
+die B[ie]ne, die W[ie]se, das T[ie]r, fl[ie]gen – sie fl[ie]gt, l[ie]b, n[ie], h[ie]r
+# 8 · C / Qu / X / Y
+das Ta[x]i, die He[x]e, der [C]omputer, das Bab[y], das Pon[y], [qu]ietschen – es [qu]ietscht, [qu]aken – es [qu]akt
+# 9 · nn / ll / ss *
+der Ba[ll], das Wa[ss]er, kö[nn]en – es ka[nn], re[nn]en – es re[nn]t, wo[ll]en – sie wi[ll], so[ll]en – er so[ll], ro[ll]en – es ro[ll]t, ste[ll]en – sie ste[ll]t
+# 10 · ff / mm / ss *
+das Zi[mm]er, ko[mm]en – sie ko[mm]t, tre[ff]en – er tri[ff]t, fre[ss]en – es fri[ss]t, e[ss]en – sie i[ss]t, la[ss]en – er l[ä][ss]t, i[mm]er
+# 11 · nn / ll *
+die So[nn]e – der So[nn]tag, der Do[nn]er – der Do[nn]erstag, der Ma[nn], begi[nn]en – sie begi[nn]t, fa[ll]en – er f[ä][ll]t, schne[ll], he[ll], a[ll]e
+# 12 · tt
+das We[tt]er, das Be[tt], das Bla[tt] – die Bl[ä][tt]er, die Mi[tt]e – der Mi[tt]woch, der Mi[tt]ag, re[tt]en – er re[tt]et, ne[tt], bi[tt]e
+# 13 · -d / -g
+der We[g], der Zwer[g], der Ta[g], der Aben[d], der Hun[d], die Han[d], das Lan[d], der Mon[d]
+# 14 · -b / -d / -g
+das Lie[d], das Bil[d], das Ra[d], das Pfer[d], der Ber[g], die Bur[g], der Bu[b], der Die[b]
+# 15 · Ä / Ö / Ü
+das M[ä]dchen, das M[ä]rchen, der B[ä]r, die H[ö]hle, die T[ü]r, h[ö]ren – sie h[ö]rt, b[ö]se, sp[ä]t
+
+## 2. Klasse – Lernwörter-Heft
+# 1
+Bub, Mädchen, müssen, Buch, laut
+# 2
+Hase, Hund, Katze, fressen, leicht
+# 3
+Banane, Birne, Apfel, trinken, gesund
+# 4
+lernen, zuhören, Mutter, Schwester, Bruder
+# 5
+gern, Heft, Haus, gehen, jung
+# 6
+viele, Eltern, Großeltern, groß, Baby
+# 7
+klein, wollen, lachen, Lehrerin, Schüler
+# 8 *
+Montag, Dienstag, Mittwoch, mehr, bekommen
+# 9
+zweite, waren, können, Familie, Kinder
+# 10
+Kuchen, Geburtstag, wünschen, schenken, lustig
+# 11
+bald, Donnerstag, Freitag, Samstag, Sonntag
+# 12
+rechnen, rufen, Straße, Dach, finster
+# 13
+Tisch, Jause, Tee, wohnen, einmal
+# 14
+Herbst, Winter, Frühling, Sommer, spielen
+# 15
+Schnee, oft, fallen, sind, Baum
+# 16
+Wald, Ball, Jahr, Monat, turnen, feiern
+# 17
+von, Woche, Tag, Obst, schlafen, schreiben
+# 18
+jeder, Fest, freuen, gewinnen, Schuhe, Hose
+# 19
+zeichnen, liegen, schneiden, hungrig, krank, Fleisch
+# 20
+Farbe, anmalen, besser, blau, grün, braun
+# 21
+jetzt, in der {Früh}, am {Abend}, zu {Mittag}, zuhause, finden
+# 22
+bleiben, Jänner, Februar, März, April, dazu
+# 23
+drei, Fuß, Mai, Juni, Juli, August
+# 24
+September, Oktober, November, Dezember, tragen, helfen
+# 25
+Reise, Blatt, Gras, sagen, Wiese, hell
+# 26
+Stunde, Minute, gestern, morgen, Uhr, Zeit
+# 27
+Geld, Euro, Cent, herein, hinaus, teuer
+# 28
+am {Vormittag}, am {Nachmittag}, lieber, kochen, noch, laufen
+# 29
+gefallen, heiß, lassen, dann, singen, Nacht
+# 30
+vergessen, Ferien, fernsehen, geben, fahren, schauen`;
 
     // Mögliche Schreibweisen je kniffliger Stelle (erste = typischer Fehler steht dahinter)
     const ALT = {
@@ -2610,7 +2775,9 @@ i[mm]er`;
         'ä': ['ä', 'e'], 'e': ['e', 'ä'], 'äu': ['äu', 'eu'], 'eu': ['eu', 'äu'], 'ei': ['ei', 'ai'], 'ai': ['ai', 'ei'],
         'v': ['v', 'f'], 'f': ['f', 'v'], 'st': ['st', 'scht'], 'sp': ['sp', 'schp'], 'pf': ['pf', 'f'],
         'aa': ['aa', 'a', 'ah'], 'ee': ['ee', 'e', 'eh'], 'oo': ['oo', 'o', 'oh'],
-        'qu': ['qu', 'kw'], 'chs': ['chs', 'x', 'ks'], 'x': ['x', 'chs', 'ks'], 'ch': ['ch', 'sch'], 'sch': ['sch', 'sh']
+        'qu': ['qu', 'kw'], 'chs': ['chs', 'x', 'ks'], 'x': ['x', 'chs', 'ks'], 'ch': ['ch', 'sch'], 'sch': ['sch', 'sh'],
+        'eu': ['eu', 'äu', 'oi'], 'ö': ['ö', 'e', 'o'], 'ü': ['ü', 'i', 'u'], 'y': ['y', 'i'], 'c': ['c', 'k'],
+        'el': ['el', 'l', 'ell'], 'en': ['en', 'n', 'an'], 'er': ['er', 'a', 'ar']
     };
 
     const WORD_CATS = {
@@ -2620,9 +2787,12 @@ i[mm]er`;
         hartweich: { label: 'b/p · d/t · g/k', tip: '<b>Verlängern!</b> Sprich das Wort länger: Hun<b>d</b> → Hun-<b>d</b>e, Ber<b>g</b> → Ber-<b>g</b>e, kal<b>t</b> → kal-<b>t</b>er. Dann hörst du den richtigen Buchstaben.' },
         ss: { label: 's · ss · ß', tip: 'Nach einem <b>kurzen</b> Selbstlaut: <b>ss</b> (Wa<b>ss</b>er, e<b>ss</b>en – sie i<b>ss</b>t). Nach einem <b>langen</b> Selbstlaut oder ei/au: <b>ß</b> (Fu<b>ß</b>, Stra<b>ß</b>e).' },
         h: { label: 'Dehnungs-h', tip: 'Das <b>h</b> hört man nicht – es macht den Selbstlaut davor lang (U<b>h</b>r, fa<b>h</b>ren). Diese Wörter muss man sich merken.' },
-        ae: { label: 'ä oder e · äu oder eu', tip: 'Gibt es ein verwandtes Wort mit <b>a</b> oder <b>au</b>? Dann <b>ä</b> bzw. <b>äu</b>: l<b>ä</b>sst → l<b>a</b>ssen, B<b>äu</b>me → B<b>au</b>m.' },
+        ae: { label: 'ä/e · äu/eu', tip: 'Gibt es ein verwandtes Wort mit <b>a</b> oder <b>au</b>? Dann <b>ä</b> bzw. <b>äu</b>: l<b>ä</b>sst → l<b>a</b>ssen, M<b>äu</b>se → M<b>au</b>s. Sonst <b>e</b> bzw. <b>eu</b>: Fr<b>eu</b>nd, h<b>eu</b>te.' },
+        umlaut: { label: 'Ö · Ü', tip: '<b>Ö</b> und <b>Ü</b> haben zwei Pünktchen. Sprich das Wort deutlich: h<b>ö</b>ren, T<b>ü</b>r, sch<b>ö</b>n, <b>ü</b>ben.' },
+        cqxy: { label: 'C · Qu · X · Y', tip: 'Diese Buchstaben kommen selten vor – die Wörter muss man sich merken: <b>C</b>omputer, <b>qu</b>aken, Ta<b>x</b>i, He<b>x</b>e, Bab<b>y</b>.' },
+        endung: { label: '-en · -el · -er', tip: 'Am Wortende hört man oft nur „n“, „l“ oder „a“. Geschrieben wird <b>-en</b>, <b>-el</b>, <b>-er</b>: Gart<b>en</b>, Apf<b>el</b>, Vat<b>er</b>. Sprich in Silben: Ap-fel.' },
         doppel: { label: 'doppelter Mitlaut', tip: 'Nach einem <b>kurzen</b> Selbstlaut kommt ein <b>doppelter</b> Mitlaut: Ba<b>ll</b>, Zi<b>mm</b>er, tre<b>ff</b>en. Und er bleibt auch in den anderen Formen: re<b>nn</b>en – es re<b>nn</b>t, ko<b>mm</b>en – sie ko<b>mm</b>t.' },
-        v: { label: 'v oder f', tip: 'Manche Wörter schreibt man mit <b>v</b>, obwohl man f hört: <b>V</b>ater, <b>V</b>ogel, <b>v</b>iel. Die muss man sich merken.' },
+        v: { label: 'v oder f', tip: 'Manche Wörter schreibt man mit <b>v</b>, obwohl man f hört: <b>V</b>ogel, <b>v</b>ier, <b>v</b>iel. In Kla<b>v</b>ier und No<b>v</b>ember klingt v wie w. Diese Wörter muss man sich merken.' },
         stsp: { label: 'st / sp am Anfang', tip: 'Am Wortanfang hört man „scht“ und „schp“, man schreibt aber <b>st</b> und <b>sp</b>: <b>St</b>ein, <b>Sp</b>ort.' },
         andere: { label: 'andere', tip: 'Schau dir das Wort genau an und sprich es langsam in Silben.' }
     };
@@ -2630,8 +2800,9 @@ i[mm]er`;
 
     function caseTip(w) {
         const noun = w.word[0] !== w.word[0].toLowerCase();
-        if (noun) return `Nomen schreibt man <b>groß</b>. Probe: Kann man <b>der, die, das</b> davorsetzen? ${w.hint ? `<b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}` : 'der Ball'} ✓`;
-        return `Tunwörter und Wiewörter schreibt man <b>klein</b>. ${w.hint ? `Man sagt: <b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}` : 'Probe: „der rennen“ geht nicht ✗'} → klein.`;
+        const art = w.hint && /^(der|die|das|ein|eine)$/i.test(w.hint);
+        if (noun) return `Nomen schreibt man <b>groß</b>. Probe: Kann man <b>der, die, das</b> davorsetzen? ${art ? `<b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)} ✓` : 'Wenn ja → groß.'}`;
+        return `Tunwörter und Wiewörter schreibt man <b>klein</b>. ${w.hint ? `Man sagt: <b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}${w.hint2 ? ' ' + escapeHtml(w.hint2) : ''}` : 'Probe: „der laufen“ geht nicht ✗'} → klein.`;
     }
 
     function markCategory(m) {
@@ -2643,6 +2814,9 @@ i[mm]er`;
         if (['b', 'p', 'd', 't', 'g'].includes(t)) return 'hartweich';
         if (t === 'h') return 'h';
         if (['ä', 'e', 'äu', 'eu'].includes(t)) return 'ae';
+        if (['ö', 'ü'].includes(t)) return 'umlaut';
+        if (['c', 'qu', 'x', 'chs', 'ks', 'y'].includes(t)) return 'cqxy';
+        if (['el', 'en', 'er'].includes(t)) return 'endung';
         if (/^([bcdfglmnprt])\1$/.test(t)) return 'doppel';
         if (['v', 'f'].includes(t)) return 'v';
         if (['st', 'sp'].includes(t)) return 'stsp';
@@ -2672,7 +2846,7 @@ i[mm]er`;
         if (/^st/.test(lw)) add(0, 2);
         if (/^sp/.test(lw)) add(0, 2);
         if (/^v/.test(lw)) add(0, 1);
-        find(/ck/g); find(/tz/g); find(/äu/g); find(/ie/g); find(/ß/g); find(/ss/g); find(/ä/g);
+        find(/ck/g); find(/tz/g); find(/äu/g); find(/eu/g); find(/ie/g); find(/ß/g); find(/ss/g); find(/ä/g); find(/ö/g); find(/ü/g);
         find(/(bb|dd|ff|gg|ll|mm|nn|pp|rr|tt)/g);
         find(/[aeiouäöü](h)(?=[lmnr]|$)/g);
         const last = lw[lw.length - 1], before = lw[lw.length - 2] || '';
@@ -2684,63 +2858,82 @@ i[mm]er`;
 
     function parseWordText(text) {
         const lists = [];
-        let cur = null;
+        let cur = null, section = '';
         String(text || '').split(/\r?\n/).forEach(line => {
             const l = line.trim();
             if (!l) return;
+            if (l.startsWith('##')) { section = l.replace(/^#+/, '').trim(); cur = null; return; }
             if (l.startsWith('#')) {
-                const name = l.replace(/^#+/, '').trim() || 'Liste';
-                cur = { name, words: [] };
+                let label = l.replace(/^#+/, '').trim() || 'Liste';
+                const preset = /\s\*$/.test(label);
+                label = label.replace(/\s*\*$/, '');
+                cur = { name: (section ? section + ' · ' : '') + label, label, section, preset, words: [] };
                 lists.push(cur);
                 return;
             }
-            if (!cur) { cur = { name: 'Lernwörter', words: [] }; lists.push(cur); }
-            // Mehrere Formen in einer Zeile: "können – es kann"
-            l.split(/\s+[–—-]\s+/).forEach(part => addWordEntry(cur, part.trim()));
+            if (!cur) { cur = { name: (section ? section + ' · ' : '') + 'Lernwörter', label: 'Lernwörter', section, preset: false, words: [] }; lists.push(cur); }
+            // Mehrere Wörter in einer Zeile: "können – es kann" oder "Bub, Mädchen, müssen"
+            l.split(/\s*,\s*|\s+[–—-]\s+/).forEach(part => addWordEntry(cur, part.trim()));
         });
         return lists.filter(x => x.words.length);
     }
 
-    // Begleitwort davor (der/die/das, er/sie/es …) wird als Hinweis gespeichert
-    const HINT_WORDS = ['der', 'die', 'das', 'ein', 'eine', 'er', 'sie', 'es', 'ich', 'du', 'wir', 'ihr', 'man'];
-
+    // "der Ball" → Hinweis "der"; "sie {freut} sich" → Hinweis "sie" … "sich"
     function addWordEntry(cur, l) {
         if (!l) return;
-        let hint = '';
-        const m = l.match(/^(\S+)\s+(\S+)$/);
-        if (m && HINT_WORDS.includes(m[1].toLowerCase())) { hint = m[1]; l = m[2]; }
-        {
-            let word = '', marks = [];
-            for (let k = 0; k < l.length; k++) {
-                if (l[k] === '[') {
-                    const end = l.indexOf(']', k);
-                    if (end < 0) continue;
-                    const part = l.slice(k + 1, end);
-                    if (part) marks.push({ i: word.length, len: part.length });
-                    word += part;
-                    k = end;
-                } else if (l[k] !== ']') {
-                    word += l[k];
-                }
-            }
-            word = word.trim();
-            if (!word || /\s/.test(word)) { if (word) cur.words.push({ word, hint, marks: [] }); return; }
-            if (!marks.length) marks = autoMarks(word);
-            marks = marks.map(mk => ({ ...mk, text: word.substr(mk.i, mk.len) }))
-                         .map(mk => ({ ...mk, cat: markCategory(mk.text), alts: alternatives(mk.text) }));
-            if (!cur.words.some(w => w.word === word)) cur.words.push({ word, hint, marks });
+        let hint = '', hint2 = '';
+        const br = l.match(/^(.*)\{(.+)\}(.*)$/);
+        if (br) { hint = br[1].trim(); l = br[2].trim(); hint2 = br[3].trim(); }
+        else {
+            const tokens = l.split(/\s+/);
+            if (tokens.length > 1) { l = tokens.pop(); hint = tokens.join(' '); }
         }
+        let word = '', marks = [];
+        for (let k = 0; k < l.length; k++) {
+            if (l[k] === '[') {
+                const end = l.indexOf(']', k);
+                if (end < 0) continue;
+                const part = l.slice(k + 1, end);
+                if (part) marks.push({ i: word.length, len: part.length });
+                word += part;
+                k = end;
+            } else if (l[k] !== ']') {
+                word += l[k];
+            }
+        }
+        word = word.trim();
+        if (!word) return;
+        const clean = h => h.replace(/[\[\]]/g, '');
+        hint = clean(hint); hint2 = clean(hint2);
+        if (!marks.length) marks = autoMarks(word);
+        marks = marks.map(mk => ({ ...mk, text: word.substr(mk.i, mk.len) }))
+                     .map(mk => ({ ...mk, cat: markCategory(mk.text), alts: alternatives(mk.text) }));
+        if (!cur.words.some(w => w.word === word)) cur.words.push({ word, hint, hint2, marks });
     }
 
     let wordText = (() => { const t = load('arena-words', null); return typeof t === 'string' && t.trim() ? t : DEFAULT_WORD_TEXT; })();
     let wordLists = parseWordText(wordText);
 
+    // Vorauswahl: die mit * markierten Listen (sonst die erste)
+    const presetWordLists = () => {
+        const pre = wordLists.filter(l => l.preset).map(l => l.name);
+        return pre.length ? pre : wordLists.slice(0, 1).map(l => l.name);
+    };
+
     function selectedWordLists() {
         const names = wordLists.map(l => l.name);
-        if (!Array.isArray(settings.wordLists)) settings.wordLists = names.slice();
+        if (!Array.isArray(settings.wordLists)) settings.wordLists = presetWordLists();
         settings.wordLists = settings.wordLists.filter(n => names.includes(n));
-        if (!settings.wordLists.length && names.length) settings.wordLists = [names[0]];
+        if (!settings.wordLists.length && names.length) settings.wordLists = presetWordLists();
         return wordLists.filter(l => settings.wordLists.includes(l.name));
+    }
+
+    function setWordLists(names) {
+        settings.wordLists = names;
+        if (!settings.wordLists.length) { settings.wordLists = presetWordLists(); showSetupError('Mindestens eine Wörterliste muss ausgewählt sein.'); }
+        else showSetupError('');
+        saveSettings();
+        renderSetup();
     }
 
     const usableMarks = (w, cat) => w.marks.filter(mk => mk.alts.length > 1 && (cat === 'all' || mk.cat === cat));
@@ -2753,26 +2946,44 @@ i[mm]er`;
     }
 
     function renderWordSetup() {
-        const chips = document.getElementById('wordlist-chips');
-        chips.innerHTML = '';
+        // Listen nach Abschnitten (1. Klasse, Arbeitsheft, Lernwörter-Heft …)
+        const box = document.getElementById('wordlist-chips');
+        box.innerHTML = '';
         const sel = selectedWordLists().map(l => l.name);
-        wordLists.forEach(l => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'chip' + (sel.includes(l.name) ? ' on' : '');
-            b.innerText = l.name;
-            b.onclick = () => {
-                const on = settings.wordLists.includes(l.name);
-                if (on && settings.wordLists.length === 1) { showSetupError('Mindestens eine Wörterliste muss ausgewählt sein.'); return; }
-                showSetupError('');
-                settings.wordLists = on ? settings.wordLists.filter(n => n !== l.name) : settings.wordLists.concat(l.name);
-                saveSettings(); renderSetup();
-            };
-            chips.appendChild(b);
+        const sections = [];
+        wordLists.forEach(l => { if (!sections.includes(l.section)) sections.push(l.section); });
+        sections.forEach(sec => {
+            const lists = wordLists.filter(l => l.section === sec);
+            const wrap = document.createElement('div');
+            wrap.className = 'wl-section';
+            const allOn = lists.every(l => sel.includes(l.name));
+            wrap.innerHTML = `<div class="wl-head"><span>${escapeHtml(sec || 'Lernwörter')}</span>${lists.length > 1 ? `
+                <span class="wl-actions"><button type="button" data-act="all">Alle</button><button type="button" data-act="none">Keine</button></span>` : ''}</div>`;
+            const grid = document.createElement('div');
+            grid.className = 'chips wl-chips' + (lists.length === 1 ? ' single' : '');
+            lists.forEach(l => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'chip wl-chip' + (sel.includes(l.name) ? ' on' : '');
+                const preview = l.words.slice(0, 3).map(w => w.word).join(', ') + (l.words.length > 3 ? ' …' : '');
+                b.innerHTML = lists.length === 1
+                    ? `${escapeHtml(l.label)}<small>${l.words.length} Wörter</small>`
+                    : `${escapeHtml(l.label)}<small>${escapeHtml(preview)}</small>`;
+                b.title = l.words.map(w => w.word).join(', ');
+                b.onclick = () => setWordLists(sel.includes(l.name) ? sel.filter(n => n !== l.name) : sel.concat(l.name));
+                grid.appendChild(b);
+            });
+            wrap.appendChild(grid);
+            const all = wrap.querySelector('[data-act="all"]');
+            if (all) {
+                all.onclick = () => setWordLists(sel.filter(n => !lists.some(l => l.name === n)).concat(lists.map(l => l.name)));
+                wrap.querySelector('[data-act="none"]').onclick = () => setWordLists(sel.filter(n => !lists.some(l => l.name === n)));
+                all.disabled = allOn;
+            }
+            box.appendChild(wrap);
         });
         const count = wordPool('case', 'all').length;
-        document.getElementById('wordlist-info').innerText = `${count} Wörter ausgewählt.` +
-            '';
+        document.getElementById('wordlist-info').innerText = `${count} ${count === 1 ? 'Wort' : 'Wörter'} ausgewählt.`;
 
         renderChoices('wordtask-group', [
             { val: 'case', label: '🔠 Groß oder klein?', sub: 'Die richtige Schreibung antippen' },
@@ -2822,7 +3033,7 @@ i[mm]er`;
     function speakWord() {
         if (!('speechSynthesis' in window) || !q || !q.word) return;
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance((q.hint ? q.hint + ' ' : '') + q.word);
+        const u = new SpeechSynthesisUtterance([q.hint, q.word, q.hint2].filter(Boolean).join(' '));
         u.lang = 'de-DE';
         u.rate = 0.8;
         speechSynthesis.speak(u);
@@ -2863,8 +3074,9 @@ i[mm]er`;
         if (!marks.length) marks = usableMarks(w, 'all');
         if (variant === 'gap' && !marks.length) variant = 'pick';
 
-        q = { word: w.word, entry: w, variant, accept: new Set([w.word]), answerText: w.word, fromReview, hint: w.hint || '' };
+        q = { word: w.word, entry: w, variant, accept: new Set([w.word]), answerText: w.word, fromReview, hint: w.hint || '', hint2: w.hint2 || '' };
         const hintHtml = q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '';
+        const hintAfter = q.hint2 ? ` <span class="hint">${escapeHtml(q.hint2)}</span>` : '';
 
         const box = document.getElementById('word-box');
         const big = document.getElementById('word-big');
@@ -2887,14 +3099,14 @@ i[mm]er`;
             q.mark = mk;
             const opts = mk.alts.slice(0, 3);
             prompt.innerText = 'Welche Buchstaben fehlen?';
-            big.innerHTML = hintHtml + escapeHtml(w.word.slice(0, mk.i)) + '<span class="gap">?</span>' + escapeHtml(w.word.slice(mk.i + mk.len));
+            big.innerHTML = hintHtml + escapeHtml(w.word.slice(0, mk.i)) + '<span class="gap">?</span>' + escapeHtml(w.word.slice(mk.i + mk.len)) + hintAfter;
             catEl.innerText = WORD_CATS[mk.cat].label;
             catEl.classList.remove('hidden');
             q.gapOptions = shuffle(opts.map(a => matchCase(mk.i === 0 ? w.word : '', a)));
             q.accept = new Set([mk.text]);
             q.tip = WORD_CATS[mk.cat].tip;
         } else if (variant === 'pick') {
-            prompt.innerHTML = 'Welches Wort ist richtig geschrieben?' + (q.hint ? `<br><span class="hint-line">${escapeHtml(q.hint)} …</span>` : '');
+            prompt.innerHTML = 'Welches Wort ist richtig geschrieben?' + (q.hint || q.hint2 ? `<br><span class="hint-line">${escapeHtml(q.hint)} …${q.hint2 ? ' ' + escapeHtml(q.hint2) : ''}</span>` : '');
             big.classList.add('hidden');
             const wrong = [];
             marks.forEach(mk => mk.alts.forEach(a => {
@@ -2920,7 +3132,7 @@ i[mm]er`;
         } else {
             // Merkwort: anschauen + anhören, dann verschwindet es
             prompt.innerText = 'Schau genau und merk dir das Wort!';
-            big.innerHTML = hintHtml + escapeHtml(w.word);
+            big.innerHTML = hintHtml + escapeHtml(w.word) + hintAfter;
             q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
         }
 
@@ -3307,7 +3519,7 @@ i[mm]er`;
         if (q.word) {
             const big = document.getElementById('word-big');
             big.classList.remove('hidden', 'hidden-word');
-            big.innerHTML = (q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '') + escapeHtml(q.word);
+            big.innerHTML = (q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '') + escapeHtml(q.word) + (q.hint2 ? ` <span class="hint">${escapeHtml(q.hint2)}</span>` : '');
             const input = document.getElementById('word-input');
             if (input) input.disabled = true;
             const done = document.getElementById('word-done');
