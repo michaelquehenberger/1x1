@@ -31,7 +31,7 @@ Die Farbwerte stehen gesammelt am Anfang von [`index.html`](index.html) im Block
    - **📷 Foto:** Statt des Trikots kann ein eigenes Foto gewählt werden.
    - **📒 Album:** Zeigt die gesammelten Sticker.
    - **Kapitän:** Jedes Kind wählt seinen Lieblingsstar.
-2. **Was üben wir?** ⚽ 1x1-Training oder 🕐 [Uhr-Training](#-uhr-training).
+2. **Was üben wir?** ⚽ 1x1-Training, 🕐 [Uhr-Training](#-uhr-training) oder 📝 [Lernwörter](#-lernwörter).
 3. **Schwierigkeitsstufe wählen:**
 
    | Stufe | Einmaleins-Reihen | Freischalten |
@@ -85,6 +85,38 @@ Im Startbildschirm bei **„Was üben wir?“** auf **🕐 Uhr-Training** tippen
 
 Spielmodi, Timer (Antippen 10 s, Hinschreiben/Stellen 15 s), Torjubel, Sterne und Sticker funktionieren wie beim 1x1. Uhr-Sterne erscheinen als 🕐 auf der Spielerkarte, im Eltern-Bereich steht die Trefferquote bei der Uhr.
 
+## 📝 Lernwörter
+
+Im Startbildschirm bei **„Was üben wir?“** auf **📝 Lernwörter** tippen.
+
+**Welche Lernwörter?** Die Listen (z.B. Lernwörter 9, 10, 11) einzeln an- oder abwählen.
+
+**Übungen:**
+- 🔠 **Groß oder klein?** – zwei Schreibweisen, die richtige antippen. Das Wort wird vorgelesen.
+- 🔍 **Besonderheit finden** – an der kniffligen Stelle ist eine Lücke, z.B. „Zu_er“ → **ck** oder k, „L_be“ → **ie** oder i, „Hun_“ → **d** oder t, „U_r“ → **h** oder nichts.
+- ✅ **Welches Wort stimmt?** – vier Schreibweisen, nur eine ist richtig (z.B. Korb / Korp / korb).
+- ✏️ **Merkwort schreiben** – das Wort wird 4 Sekunden gezeigt und vorgelesen, dann verschwindet es und wird selbst eingetippt (Groß-/Kleinschreibung zählt).
+- 🎲 **Gemischt** – alles durcheinander.
+
+**Besonderheit:** Auf Wunsch nur eine Rechtschreib-Besonderheit üben: langes i (ie), ck oder k, tz oder z, b/p · d/t · g/k, s · ss · ß, Dehnungs-h, ä/äu, doppelter Mitlaut, v oder f, st/sp. Angeboten werden nur Besonderheiten, die in den gewählten Listen vorkommen.
+
+Nach jeder Antwort erscheint ein **💡 Merk-Tipp** (z.B. „Verlängern: Hun-de → d“). Falsch geschriebene Wörter kommen in den nächsten Spielen öfter wieder. Sterne, Sticker, Spielmodi und Timer (Antippen 12 s, Schreiben 30 s) funktionieren wie beim 1x1.
+
+**Wörter eintragen:** Eltern-Bereich → **📝 Lernwörter bearbeiten**. Format:
+
+```
+# Lernwörter 9
+Zu[ck]er
+L[ie]be
+fa[h]ren
+
+# Lernwörter 10
+Hun[d]
+So[nn]e
+```
+
+Jede Liste beginnt mit `#` und ihrem Namen, darunter ein Wort pro Zeile – genau so geschrieben, wie es richtig ist. Die knifflige Stelle steht in eckigen Klammern; ohne Klammern sucht das Spiel sie selbst. Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Listen stehen in [`index.html`](index.html) bei `DEFAULT_WORD_TEXT`.
+
 **🔁 Knifflige Aufgaben kommen wieder:** Was ein Kind falsch beantwortet, kommt in den nächsten Spielen öfter dran (markiert mit „🔁 Übungsaufgabe“), bis es zweimal richtig gelöst wurde.
 
 **🔊 Ton:** Pfiff, Torjubel und „Ohhh“ beim Gehalten. Mit dem Lautsprecher-Knopf oben rechts ein- und ausschaltbar.
@@ -117,6 +149,7 @@ Das Spiel steckt in [`index.html`](index.html):
 - **Kinder, Farben, Nummern & Fußballstars:** in der Liste `PLAYERS`.
 - **Textaufgaben:** in `MUL_STORIES` (Malnehmen) und `DIV_STORIES` (Teilen) neue Geschichten ergänzen.
 - **Sticker:** in der Liste `STICKERS`.
+- **Lernwörter:** mitgelieferte Listen in `DEFAULT_WORD_TEXT`, Merk-Tipps in `WORD_CATS`, Schreibvarianten in `ALT`.
 - **Uhr:** Stufen in `CLOCK_LEVELS`, Tageszeiten und Aktivitäten in `dayPart()`, Timer in `TIME_CLOCK_READ` / `TIME_CLOCK_WORK`.
 - **Reihen pro Stufe:** in der Funktion `getAllowedTables()`.
 - **Regeln:** `WINS_TO_UNLOCK` (Sterne bis zur nächsten Stufe, Standard 2), `PASS_CORRECT` (richtige Antworten für einen Stern, Standard 7), `SHOTS_PER_PLAYER` (Standard 10), `COOP_GOALS_PER_PLAYER` (Standard 5), `TIME_CALC` / `TIME_STORY` (Timer-Sekunden, Standard 10 / 15), `REVIEW_CHANCE` (wie oft knifflige Aufgaben wiederkommen, Standard 40 %).
