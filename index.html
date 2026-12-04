@@ -1224,6 +1224,41 @@
             text-overflow: ellipsis;
         }
 
+        .scr-tiles {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 520px;
+            margin: 0 auto 8px auto;
+        }
+
+        .scr-tile {
+            min-width: 52px;
+            min-height: 56px;
+            background: var(--raised);
+            color: var(--label);
+            font-family: var(--font-display);
+            font-size: 30px;
+            font-weight: 700;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 6px 10px;
+        }
+
+        .scr-tile:disabled { opacity: 0.25; box-shadow: none; cursor: default; }
+
+        #scr-built { white-space: nowrap; display: inline-block; }
+
+        .scr-slot {
+            display: inline-block;
+            width: 0.6em;
+            height: 0.9em;
+            margin: 0 2px;
+            border-bottom: 4px solid var(--blue);
+            vertical-align: baseline;
+        }
+
         .word-editor { margin-top: 16px; }
         .word-editor summary { cursor: pointer; text-align: center; color: var(--blue-accessible); font-weight: 600; }
 
@@ -1322,6 +1357,8 @@
             .round-box { min-width: 52px; font-size: 13px; }
             .avatar-md { width: 42px; height: 42px; }
             .chip.wl-chip { font-size: 15px; padding: 8px 10px; }
+            .word-big { font-size: 40px; padding: 12px 10px; }
+            .scr-tile { min-width: 46px; font-size: 26px; }
             .wl-chips { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
         }
     </style>
@@ -1658,10 +1695,10 @@
     if (!settings.tables.length) settings.tables = [2, 5, 10];
     if (![1, 2, 3, 'custom'].includes(settings.level)) settings.level = 1;
     if (![1, 2, 3].includes(settings.clockLevel)) settings.clockLevel = 1;
-    if (!['calc', 'div', 'story', 'mixed'].includes(settings.task)) settings.task = 'calc';
+    if (!['calc', 'div', 'missing', 'story', 'mixed'].includes(settings.task)) settings.task = 'calc';
     if (!['read', 'write', 'set', 'mixed'].includes(settings.clockTask)) settings.clockTask = 'read';
     if (!['math', 'clock', 'words'].includes(settings.game)) settings.game = 'math';
-    if (!['case', 'gap', 'pick', 'write', 'mixed'].includes(settings.wordTask)) settings.wordTask = 'mixed';
+    if (!['case', 'gap', 'pick', 'scramble', 'write', 'listen', 'mixed'].includes(settings.wordTask)) settings.wordTask = 'mixed';
     if (typeof settings.wordCat !== 'string') settings.wordCat = 'all';
     if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
     if (!['solo', 'versus', 'coop'].includes(settings.mode)) settings.mode = 'versus';
@@ -2104,6 +2141,7 @@
         renderChoices('task-group', [
             { val: 'calc', label: '✖️ Malnehmen', sub: 'z.B. 4 × 5 = ?' },
             { val: 'div', label: '➗ Teilen', sub: 'z.B. 20 : 4 = ?' },
+            { val: 'missing', label: '❓ Platzhalter', sub: 'z.B. 4 × ? = 20' },
             { val: 'story', label: '📖 Textaufgaben', sub: 'Fußball-Geschichten mit Bild' },
             { val: 'mixed', label: '🎲 Gemischt', sub: 'Alles durcheinander' }
         ], settings.task, v => { settings.task = v; saveSettings(); renderSetup(); });
@@ -2196,7 +2234,13 @@
         { icon: '💶', text: (a, b, n) => `Ein Fußball-Poster kostet ${b} Euro. ${n} kauft ${a} Poster. Wie viel Euro muss ${n} bezahlen?` },
         { icon: '👟', text: (a, b) => `In der Kabine stehen ${a} ${pl(a, 'Regal', 'Regale')}. In jedem Regal ${pl(b, 'steht 1 Fußballschuh', `stehen ${b} Fußballschuhe`)}. Wie viele Schuhe sind das?` },
         { icon: '🥅', text: (a, b) => `Im Turnier spielen ${a} ${pl(a, 'Mannschaft', 'Mannschaften')}. Jede Mannschaft schießt ${b} ${pl(b, 'Tor', 'Tore')}. Wie viele Tore fallen insgesamt?` },
-        { icon: '🍕', text: (a, b) => `Nach dem Sieg gibt es Pizza! Auf ${a} ${pl(a, 'Teller', 'Tellern')} liegen je ${b} ${pl(b, 'Stück', 'Stücke')}. Wie viele Stücke sind das?` }
+        { icon: '🍕', text: (a, b) => `Nach dem Sieg gibt es Pizza! Auf ${a} ${pl(a, 'Teller', 'Tellern')} liegen je ${b} ${pl(b, 'Stück', 'Stücke')}. Wie viele Stücke sind das?` },
+        { icon: '🏆', text: (a, b) => `Im Vereinsheim stehen ${a} ${pl(a, 'Regal', 'Regale')} mit je ${b} ${pl(b, 'Pokal', 'Pokalen')}. Wie viele Pokale sind das?` },
+        { icon: '🎫', text: (a, b, n) => `${n} kauft ${a} Eintrittskarten für das Spiel. Jede Karte kostet ${b} Euro. Wie viel kosten alle Karten?` },
+        { icon: '🚌', text: (a, b) => `${a} ${pl(a, 'Bus bringt', 'Busse bringen')} je ${b} ${pl(b, 'Kind', 'Kinder')} zum Turnier. Wie viele Kinder kommen an?` },
+        { icon: '🍎', text: (a, b) => `In der Halbzeit bekommt jedes der ${a} Kinder ${b} ${pl(b, 'Apfelstück', 'Apfelstücke')}. Wie viele Apfelstücke sind das?` },
+        { icon: '🟠', text: (a, b, n) => `${n} läuft ${a === 1 ? 'eine Runde' : a + ' Runden'} um den Platz. Auf jeder Runde liegen ${b} Hütchen. An wie vielen Hütchen läuft ${n} vorbei?` },
+        { icon: '🧦', text: (a, b) => `Der Zeugwart wäscht ${a} ${pl(a, 'Korb', 'Körbe')} mit je ${b} ${pl(b, 'Paar', 'Paar')} Stutzen. Wie viele Paar Stutzen sind das?` }
     ];
 
     // Teilen: T = Gesamtzahl, d = Teiler, Ergebnis = T : d
@@ -2207,7 +2251,11 @@
         { icon: '🟠', kind: 'split', text: (T, d) => `Der Trainer hat ${T} Hütchen. Er stellt immer ${d} in eine Reihe. Wie viele Reihen werden es?` },
         { icon: '🧑', kind: 'split', text: (T, d) => `${T} Fans fahren zum Spiel. In jedes Auto passen ${d} Fans. Wie viele Autos braucht man?` },
         { icon: '💶', kind: 'split', text: (T, d, n) => `${n} hat ${T} Euro gespart. Ein Fußball-Poster kostet ${d} Euro. Wie viele Poster kann ${n} kaufen?` },
-        { icon: '🍕', kind: 'share', text: (T, d) => `${T} Pizzastücke werden gerecht auf ${d} Spieler verteilt. Wie viele Stücke bekommt jeder?` }
+        { icon: '🍕', kind: 'share', text: (T, d) => `${T} Pizzastücke werden gerecht auf ${d} Spieler verteilt. Wie viele Stücke bekommt jeder?` },
+        { icon: '🍎', kind: 'split', text: (T, d) => `Die Trainerin hat ${T} Apfelstücke. Sie legt immer ${d} auf einen Teller. Wie viele Teller braucht sie?` },
+        { icon: '🎫', kind: 'share', text: (T, d) => `${T} Eintrittskarten werden gerecht an ${d} Familien verteilt. Wie viele Karten bekommt jede Familie?` },
+        { icon: '🚌', kind: 'split', text: (T, d) => `${T} Kinder fahren zum Turnier. In jeden Bus passen ${d} Kinder. Wie viele Busse braucht man?` },
+        { icon: '🏆', kind: 'share', text: (T, d) => `${T} Medaillen werden gerecht auf ${d} Mannschaften verteilt. Wie viele Medaillen bekommt jede Mannschaft?` }
     ];
 
     // Zahlen in der Geschichte gelb hervorheben
@@ -2465,11 +2513,16 @@
     function generateClockQuestion() {
         const pid = currentPid();
         const L = game.level;
-        const variant = game.task === 'mixed' ? pick(['read', 'write', 'set']) : game.task;
+        const variant = game.task === 'mixed' ? drawFromBag('clockKind', ['read', 'write', 'set'], game.lastClockKind) : game.task;
+        game.lastClockKind = variant;
 
         let H, m;
-        if (L === 3) { H = randInt(1, 23); m = pick([0, 30]); }
-        else { H = randInt(1, 12); m = L === 1 ? 0 : pick([0, 30]); }
+        for (let tries = 0; tries < 15; tries++) {
+            if (L === 3) { H = randInt(1, 23); m = pick([0, 30]); }
+            else { H = randInt(1, 12); m = L === 1 ? 0 : pick([0, 30]); }
+            if (!isRecent('time', H + ':' + m)) break;
+        }
+        remember('time', H + ':' + m, L === 1 ? 5 : 8);
 
         const part = dayPart(H);
         const style = L === 3 ? 'digital24' : pick(['spoken', 'digital']);
@@ -2989,7 +3042,9 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             { val: 'case', label: '🔠 Groß oder klein?', sub: 'Die richtige Schreibung antippen' },
             { val: 'gap', label: '🔍 Besonderheit finden', sub: 'Welche Buchstaben fehlen?' },
             { val: 'pick', label: '✅ Welches Wort stimmt?', sub: 'Eine von vier ist richtig' },
+            { val: 'scramble', label: '🧩 Buchstabensalat', sub: 'Buchstaben in die richtige Reihenfolge' },
             { val: 'write', label: '✏️ Merkwort schreiben', sub: 'Anschauen, merken, eintippen' },
+            { val: 'listen', label: '🎧 Hördiktat', sub: 'Nur hören, dann schreiben' },
             { val: 'mixed', label: '🎲 Gemischt', sub: 'Alles durcheinander' }
         ], settings.wordTask, v => { settings.wordTask = v; saveSettings(); renderSetup(); });
 
@@ -3054,19 +3109,25 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
 
     function generateWordQuestion() {
         const pid = currentPid();
-        let variant = game.task === 'mixed' ? pick(['case', 'gap', 'pick', 'write']) : game.task;
+        const canSpeak = 'speechSynthesis' in window;
+        const kinds = ['case', 'gap', 'pick', 'scramble', 'write'].concat(canSpeak ? ['listen'] : []);
+        let variant = game.task === 'mixed' ? drawFromBag('wordKind', kinds, game.lastWordKind) : game.task;
+        if (variant === 'listen' && !canSpeak) variant = 'write';
+        game.lastWordKind = variant;
         let pool = wordPool(variant, game.wordCat);
         if (!pool.length) { variant = 'case'; pool = wordPool('case', 'all'); }
 
-        // Wörter, die zuletzt falsch waren, kommen öfter wieder
-        const review = stats[pid] && stats[pid].wr ? pool.filter(w => stats[pid].wr[w.word]) : [];
+        // Wörter, die zuletzt falsch waren, kommen öfter wieder – sonst jedes Wort reihum
+        const review = stats[pid] && stats[pid].wr ? pool.filter(w => stats[pid].wr[w.word] && w.word !== game.lastWord) : [];
         let w;
         if (review.length && Math.random() < REVIEW_CHANCE) w = pick(review);
         else {
-            const fresh = pool.filter(x => x.word !== game.lastWord);
-            w = pick(fresh.length ? fresh : pool);
+            const word = drawFromBag('word', pool.map(x => x.word), game.lastWord);
+            w = pool.find(x => x.word === word);
         }
         game.lastWord = w.word;
+        // Buchstabensalat braucht mindestens 3 Buchstaben
+        if (variant === 'scramble' && [...w.word].length < 3) variant = 'pick';
         const fromReview = !!(stats[pid] && stats[pid].wr && stats[pid].wr[w.word]);
 
         // Ohne passende knifflige Stelle geht "gap" nicht – dann "Welches Wort stimmt?"
@@ -3084,7 +3145,10 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         const catEl = document.getElementById('word-cat');
         const tip = document.getElementById('word-tip');
         tip.classList.add('hidden');
-        big.classList.remove('hidden-word', 'hidden');
+        big.classList.remove('hidden-word', 'hidden', 'correct', 'wrong');
+        // Lange Wörter etwas kleiner, damit sie in eine Zeile passen
+        const len = [...w.word].length + (w.hint ? w.hint.length + 1 : 0) + (w.hint2 ? w.hint2.length + 1 : 0);
+        big.style.fontSize = len > 12 ? 'min(40px, 8vw)' : len > 8 ? 'min(46px, 10vw)' : '';
         catEl.classList.add('hidden');
         document.getElementById('review-tag').classList.toggle('hidden', !fromReview);
 
@@ -3129,6 +3193,22 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             shuffle(wrong).forEach(v => { if (picked.length < 3 && !picked.includes(v)) picked.push(v); });
             options = shuffle([w.word, ...picked.slice(0, 3)]);
             q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
+        } else if (variant === 'scramble') {
+            prompt.innerText = 'Buchstabensalat! Tippe die Buchstaben in der richtigen Reihenfolge.';
+            big.innerHTML = hintHtml + '<span id="scr-built"></span>' + hintAfter;
+            const letters = [...w.word];
+            let order;
+            for (let tries = 0; tries < 10; tries++) {
+                order = shuffle(letters.map((_, i) => i));
+                if (order.map(i => letters[i]).join('') !== w.word) break;
+            }
+            q.tiles = order.map(i => letters[i]);
+            q.built = [];
+            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
+        } else if (variant === 'listen') {
+            prompt.innerText = 'Hör gut zu und schreib das Wort!';
+            big.innerHTML = hintHtml + '🎧' + hintAfter;
+            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
         } else {
             // Merkwort: anschauen + anhören, dann verschwindet es
             prompt.innerText = 'Schau genau und merk dir das Wort!';
@@ -3139,12 +3219,52 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         box.classList.remove('hidden');
         document.getElementById('word-listen').classList.toggle('hidden', !('speechSynthesis' in window));
         renderWordAnswers(options);
-        if (variant === 'write' || variant === 'case' || variant === 'pick') setTimeout(() => { if (q && q.word === w.word) speakWord(); }, 150);
+        if (['write', 'listen', 'case', 'pick'].includes(variant)) setTimeout(() => { if (q && q.word === w.word) speakWord(); }, 150);
     }
 
     function renderWordAnswers(options) {
         const container = document.getElementById('answers-container');
         container.innerHTML = '';
+        if (q.variant === 'scramble') {
+            container.innerHTML = `<div class="scr-tiles" id="scr-tiles"></div>
+                <button class="read-btn" type="button" id="scr-back">⌫ Zurück</button>`;
+            const tiles = document.getElementById('scr-tiles');
+            const built = document.getElementById('scr-built');
+            const render = () => {
+                built.innerHTML = q.built.map(i => escapeHtml(q.tiles[i])).join('') +
+                    '<span class="scr-slot"></span>'.repeat(q.tiles.length - q.built.length);
+                tiles.querySelectorAll('button').forEach(b => { b.disabled = q.built.includes(+b.dataset.i); });
+            };
+            q.tiles.forEach((ch, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'scr-tile';
+                b.dataset.i = i;
+                b.innerText = ch;
+                b.onclick = () => {
+                    if (isLocked || q.built.includes(i)) return;
+                    q.built.push(i);
+                    render();
+                    if (q.built.length === q.tiles.length) checkAnswer(q.built.map(k => q.tiles[k]).join(''), document.getElementById('word-big'));
+                };
+                tiles.appendChild(b);
+            });
+            document.getElementById('scr-back').onclick = () => { if (!isLocked && q.built.length) { q.built.pop(); render(); } };
+            render();
+            return;
+        }
+        if (q.variant === 'listen') {
+            container.innerHTML = `
+                <input class="word-input" id="word-input" type="text" autocomplete="off" autocorrect="off"
+                       autocapitalize="off" spellcheck="false" placeholder="…" enterkeyhint="done">
+                <button class="done-btn" id="word-done" type="button">✔ Fertig!</button>`;
+            const input = document.getElementById('word-input');
+            const submit = () => { const v = input.value.trim(); if (v) checkAnswer(v, input); };
+            document.getElementById('word-done').onclick = submit;
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+            input.focus();
+            return;
+        }
         if (q.variant === 'write') {
             const myId = questionId;
             container.innerHTML = `
@@ -3181,6 +3301,34 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         });
         if (list.length === 2) grid.style.maxWidth = '450px';
         container.appendChild(grid);
+    }
+
+    // ================= Abwechslung =================
+    // "Kartenstapel": jede Möglichkeit kommt einmal dran, bevor sich etwas wiederholt
+    function drawFromBag(name, items, avoid) {
+        game.bags = game.bags || {};
+        let bag = (game.bags[name] || []).filter(x => items.includes(x));
+        if (!bag.length) {
+            bag = shuffle(items);
+            // nicht mit derselben Sache beginnen, mit der der letzte Stapel endete
+            if (bag.length > 1 && avoid !== undefined && bag[bag.length - 1] === avoid) bag.unshift(bag.pop());
+        }
+        const item = bag.pop();
+        game.bags[name] = bag;
+        return item;
+    }
+
+    // Die letzten Aufgaben merken, damit dieselbe nicht kurz hintereinander kommt
+    function isRecent(name, key) {
+        game.recent = game.recent || {};
+        return (game.recent[name] || []).includes(key);
+    }
+
+    function remember(name, key, max) {
+        game.recent = game.recent || {};
+        const list = game.recent[name] = game.recent[name] || [];
+        list.push(key);
+        while (list.length > Math.max(1, max)) list.shift();
     }
 
     // ================= Spiel =================
@@ -3266,8 +3414,8 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
 
     function pickKind() {
         if (game.task !== 'mixed') return game.task;
-        const r = Math.random();
-        return r < 0.4 ? 'calc' : r < 0.65 ? 'div' : 'story';
+        // Gemischt: Malnehmen doppelt so oft, sonst alles reihum
+        return drawFromBag('mathKind', ['calc', 'calc', 'div', 'missing', 'story'], game.lastKind);
     }
 
     function generateQuestion() {
@@ -3288,7 +3436,7 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             ['question-text', 'story-box'].forEach(id => document.getElementById(id).classList.add('hidden'));
             clockBox.classList.add('hidden');
             generateWordQuestion();
-            if (game.timer) startTimer(q.variant === 'write' ? TIME_WORD_WRITE : TIME_WORD_CHOICE);
+            if (game.timer) startTimer(['write', 'listen', 'scramble'].includes(q.variant) ? TIME_WORD_WRITE : TIME_WORD_CHOICE);
             else { stopTimer(); document.getElementById('timer').classList.add('hidden'); }
             return;
         }
@@ -3313,21 +3461,30 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         // Knifflige Aufgaben kommen öfter wieder
         let table, mult, fromReview = false;
         const review = reviewCandidates(pid, allowed, isStory);
-        if (review.length && Math.random() < REVIEW_CHANCE) {
-            const [x, y] = pick(review);
+        const freshReview = review.filter(([x, y]) => factKey(x, y) !== game.lastFact);
+        const recentMax = Math.min(6, Math.floor(allowed.length * (isStory ? 9 : 10) / 2));
+        if (freshReview.length && Math.random() < REVIEW_CHANCE) {
+            const [x, y] = pick(freshReview);
             table = allowed.includes(x) && allowed.includes(y) ? pick([x, y]) : (allowed.includes(x) ? x : y);
             mult = table === x ? y : x;
             fromReview = true;
         } else {
-            table = pick(allowed);
-            mult = isStory ? randInt(2, 10) : randInt(1, 10);
+            for (let tries = 0; tries < 15; tries++) {
+                table = pick(allowed);
+                mult = isStory ? randInt(2, 10) : randInt(1, 10);
+                if (!isRecent('fact', factKey(table, mult))) break;
+            }
         }
+        game.lastFact = factKey(table, mult);
+        game.lastKind = kind;
+        remember('fact', game.lastFact, recentMax);
 
         let story = null;
-        let op = kind === 'div' ? 'div' : 'mul';
+        let op = kind === 'div' ? 'div' : kind === 'missing' ? 'missing' : 'mul';
         if (isStory) {
             op = Math.random() < 0.3 ? 'div' : 'mul';
-            story = pick(op === 'div' ? DIV_STORIES : MUL_STORIES);
+            const stories = op === 'div' ? DIV_STORIES : MUL_STORIES;
+            story = stories[drawFromBag(op === 'div' ? 'divStory' : 'mulStory', stories.map((_, i) => i))];
         }
 
         q = { table, mult, op, story, key: factKey(table, mult), fromReview };
@@ -3340,6 +3497,16 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             q.answer = q.a * q.b;
             q.equation = `${q.a} × ${q.b} = ${q.answer}`;
             questionText = `${q.a} × ${q.b} = ?`;
+        } else if (op === 'missing') {
+            // Platzhalter: 4 × ? = 20 oder ? × 5 = 20
+            const swap = Math.random() > 0.5;
+            q.a = swap ? table : mult;
+            q.b = swap ? mult : table;
+            const product = q.a * q.b;
+            const hideFirst = Math.random() > 0.5;
+            q.answer = hideFirst ? q.a : q.b;
+            q.equation = `${q.a} × ${q.b} = ${product}`;
+            questionText = hideFirst ? `? × ${q.b} = ${product}` : `${q.a} × ? = ${product}`;
         } else {
             // Teilen als Umkehraufgabe: (Reihe × Zahl) : Reihe = Zahl
             q.total = table * mult;
@@ -3428,7 +3595,13 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
     document.addEventListener('keydown', e => {
         if (!game || document.getElementById('game-screen').classList.contains('hidden')) return;
         if (game.kind === 'words') {
-            if (q && q.word && q.variant !== 'write' && /^[1-4]$/.test(e.key) && document.activeElement.tagName !== 'INPUT') {
+            if (q && q.word && q.variant === 'scramble' && !isLocked) {
+                if (e.key === 'Backspace') { const back = document.getElementById('scr-back'); if (back) back.click(); return; }
+                const tile = [...document.querySelectorAll('.scr-tile:not([disabled])')].find(t => t.innerText === e.key);
+                if (tile) tile.click();
+                return;
+            }
+            if (q && q.word && !['write', 'listen'].includes(q.variant) && /^[1-4]$/.test(e.key) && document.activeElement.tagName !== 'INPUT') {
                 const btn = document.querySelectorAll('.ans-btn')[parseInt(e.key, 10) - 1];
                 if (btn) btn.click();
             }
@@ -3489,12 +3662,19 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             confetti(18);
             Sound.goal();
             showGoalFlash(pid, st.streak);
-            let msg = pick([
+            const cheers = [
                 `TOOOOR! Traumschuss von ${name}! ⚽🔥`,
                 `WELTKLASSE! Genau wie ${captainName(pid)}! 🌟`,
                 `UNHALTBAR ins Kreuzeck, ${name}! 🚀`,
-                `SUPER GEMACHT! Ein echtes Traumtor! 🎉`
-            ]);
+                `SUPER GEMACHT! Ein echtes Traumtor! 🎉`,
+                `Was für ein Schuss, ${name}! Der Tormann hat keine Chance! 🧤💨`,
+                `Direkt in den Winkel! ${name} jubelt! 🙌`,
+                `Das Stadion tobt! Richtig, ${name}! 🏟️`,
+                `Wie ein Profi! ${captainName(pid)} wäre stolz! 👏`,
+                `Volltreffer, ${name}! ⚽✨`,
+                `Ganz sicher verwandelt! Klasse, ${name}! 💪`
+            ];
+            let msg = cheers[drawFromBag('cheer', cheers.map((_, i) => i))];
             if (st.streak >= 3) msg += ` – ${st.streak} in Folge!`;
             feedback.innerText = msg;
             feedback.className = 'feedback-overlay fb-good';
@@ -3508,7 +3688,12 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             });
             feedback.innerText = timedOut
                 ? `⏰ Zeit abgelaufen! Richtig wäre ${answerText} gewesen.`
-                : `Gehalten! Richtig wäre ${answerText} gewesen. 🧤`;
+                : pick([
+                    `Gehalten! Richtig wäre ${answerText} gewesen. 🧤`,
+                    `Knapp daneben! Richtig ist ${answerText}. 🥅`,
+                    `Pfosten! Richtig wäre ${answerText} gewesen. 😮`,
+                    `Der Tormann war schneller – richtig ist ${answerText}. 🧤`
+                ]);
             // Beim Zeiger-Stellen zeigt die Uhr danach die richtige Zeit
             if (q.clock && q.variant === 'set') setHands(to12(q.H), q.m);
 
@@ -3529,6 +3714,8 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
             tip.classList.remove('hidden');
             if (!correct) speakWord();
         }
+
+        if (q.op === 'missing') document.getElementById('question-text').innerText = q.equation;
 
         // Bei Textaufgaben die passende Rechnung zeigen, beim Teilen das Bild aufteilen
         if (q.story) {

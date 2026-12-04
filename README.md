@@ -52,6 +52,7 @@ Die Farbwerte stehen gesammelt am Anfang von [`index.html`](index.html) im Block
 5. **Aufgabenart wählen:**
    - ✖️ **Malnehmen:** z.B. `4 × 5 = ?`
    - ➗ **Teilen:** die Umkehraufgabe, z.B. `20 : 4 = ?`
+   - ❓ **Platzhalter:** der fehlende Faktor, z.B. `4 × ? = 20` oder `? × 5 = 20`
    - 📖 **Textaufgaben:** kurze Fußball-Rechengeschichten zum Malnehmen und Teilen (Sticker, Fanbus, Torwand, Pizza nach dem Sieg …). Die Zahlen sind **gelb markiert**. Ein **Bild** zeigt die Aufgabe, z.B. 4 Kästchen mit je 5 ⚽. Beim Teilen liegt zuerst alles auf einem Haufen und wird nach der Antwort aufgeteilt. Mit **🔊 Vorlesen** liest der Browser die Geschichte vor. Danach erscheint die passende Rechnung (`📝 4 × 5 = 20`).
    - 🎲 **Gemischt:** alles durcheinander.
 6. **Zeit wählen:**
@@ -100,7 +101,9 @@ Jede Gruppe lässt sich einzeln antippen; „Alle“ und „Keine“ wählen ein
 - 🔠 **Groß oder klein?** – zwei Schreibweisen, die richtige antippen. Das Wort wird vorgelesen.
 - 🔍 **Besonderheit finden** – an der kniffligen Stelle ist eine Lücke, z.B. „Zu_er“ → **ck** oder k, „L_be“ → **ie** oder i, „Hun_“ → **d** oder t, „U_r“ → **h** oder nichts.
 - ✅ **Welches Wort stimmt?** – vier Schreibweisen, nur eine ist richtig (z.B. Korb / Korp / korb).
+- 🧩 **Buchstabensalat** – die Buchstaben des Wortes sind durcheinander und werden in der richtigen Reihenfolge angetippt (⌫ nimmt den letzten wieder weg).
 - ✏️ **Merkwort schreiben** – das Wort wird 4 Sekunden gezeigt und vorgelesen, dann verschwindet es und wird selbst eingetippt (Groß-/Kleinschreibung zählt).
+- 🎧 **Hördiktat** – das Wort wird nur vorgelesen (nicht gezeigt) und selbst eingetippt.
 - 🎲 **Gemischt** – alles durcheinander.
 
 **Besonderheit:** Auf Wunsch nur eine Rechtschreib-Besonderheit üben: langes i (ie), ck oder k, tz oder z, b/p · d/t · g/k, s · ss · ß, Dehnungs-h, ä/e · äu/eu, Ö · Ü, C · Qu · X · Y, -en · -el · -er, doppelter Mitlaut, v oder f, st/sp. Angeboten werden nur Besonderheiten, die in den gewählten Listen vorkommen.
@@ -123,6 +126,8 @@ sie {fr[eu]t} sich
 - Begleitwörter davor (der/die/das, er/sie/es, am …) werden als Hinweis angezeigt, z.B. „sie i_t“. Mit `{ }` lässt sich das geübte Wort festlegen, wenn danach noch etwas steht („sie {freut} sich“).
 
 Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Listen stehen in [`index.html`](index.html) bei `DEFAULT_WORD_TEXT` – dort neue Gruppen ergänzen, damit sie auf allen Geräten erscheinen.
+
+**🎲 Abwechslung:** Bei „Gemischt“ kommen die Übungsarten reihum in zufälliger Reihenfolge dran – nie zweimal dieselbe Art hintereinander. Lernwörter werden wie ein Kartenstapel gezogen: Jedes Wort kommt einmal dran, bevor sich eines wiederholt. Beim 1x1 und bei der Uhr kommt dieselbe Aufgabe nicht kurz hintereinander. Rechengeschichten und Torjubel-Sprüche wechseln ebenfalls reihum.
 
 **🔁 Knifflige Aufgaben kommen wieder:** Was ein Kind falsch beantwortet, kommt in den nächsten Spielen öfter dran (markiert mit „🔁 Übungsaufgabe“), bis es zweimal richtig gelöst wurde.
 
