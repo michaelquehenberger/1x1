@@ -133,6 +133,17 @@ Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Li
 
 **🔊 Ton:** Pfiff, Torjubel und „Ohhh“ beim Gehalten. Mit dem Lautsprecher-Knopf oben rechts ein- und ausschaltbar.
 
+### 🔇 Kein Ton beim Vorlesen?
+
+Im Eltern-Bereich gibt es **🔊 Vorlesen testen** – der Knopf zeigt, ob das Gerät vorliest und welche Stimme es verwendet. Hört man nichts, liegt es meist an einem dieser Punkte (iPad/iPhone):
+
+1. **Lautlos-Modus:** Im Kontrollzentrum (vom oberen rechten Rand nach unten wischen) die **Glocke** prüfen bzw. bei älteren Geräten den **Seitenschalter**. Im Lautlos-Modus bleiben Webseiten oft stumm.
+2. **Lautstärke** hochdrehen – während das Spiel offen ist.
+3. **Bluetooth-Kopfhörer oder -Lautsprecher**, die noch verbunden sind, bekommen den Ton.
+4. **Deutsche Stimme fehlt:** Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → **Deutsch** → eine Stimme (z.B. „Anna“) laden. Danach die App einmal ganz schließen und neu öffnen.
+
+Bleibt das Vorlesen stumm, zeigt das Hördiktat das Wort kurz an, damit die Übung trotzdem klappt, und „Gemischt“ lässt das Hördiktat weg.
+
 ### 💾 Was wird gespeichert?
 
 Sterne, Sticker, Lern-Statistik, Fotos und die letzte Auswahl werden **nur im Browser auf diesem Gerät** gespeichert. Die Fotos werden **nicht** hochgeladen und landen nicht auf GitHub. Auf einem anderen Gerät (oder in einem privaten Browserfenster) beginnt man wieder bei null.

@@ -1471,6 +1471,8 @@
                 <button type="button" onclick="unlockAll()">🔓 Alle Stufen freischalten</button>
                 <button type="button" onclick="resetProgress()">🗑️ Fortschritt zurücksetzen</button>
                 <button type="button" onclick="reloadFresh()">🔄 Neueste Version laden</button>
+                <button type="button" onclick="testSpeech()">🔊 Vorlesen testen</button>
+                <div class="rule-hint" id="speech-test-msg" style="text-align: center; margin-top: 8px;"></div>
             </div>
             <details class="word-editor" id="word-editor">
                 <summary>📝 Lernwörter bearbeiten</summary>
@@ -1561,7 +1563,7 @@
                 <div class="word-cat hidden" id="word-cat"></div>
                 <div class="word-prompt" id="word-prompt"></div>
                 <div class="word-big" id="word-big"></div>
-                <div><button class="read-btn" id="word-listen" type="button" onclick="speakWord()">🔊 Anhören</button></div>
+                <div><button class="read-btn" id="word-listen" type="button" onclick="speakWord(q && q.variant === 'listen' ? { onfail: () => listenFallback(questionId) } : {})">🔊 Anhören</button></div>
             </div>
             <div id="answers-container"></div>
             <div class="word-tip hidden" id="word-tip"></div>
@@ -1855,6 +1857,81 @@
     };
 
     document.addEventListener('pointerdown', () => Sound.init());
+
+    // ================= Vorlesen (robust fürs iPad) =================
+    // - Das iPad liest erst vor, nachdem einmal direkt durch Antippen vorgelesen wurde → "Freischalten"
+    // - Abbrechen und sofort neu starten verschluckt in Safari manchmal das neue Vorlesen → kurz warten
+    // - Ausdrücklich eine deutsche Stimme wählen (Österreich bevorzugt)
+    const Speech = {
+        supported: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
+        voice: null,
+        unlocked: false,
+        works: null,          // null = unbekannt, true = hat schon einmal gesprochen, false = blieb stumm
+        token: 0,
+        pickVoice() {
+            if (!this.supported) return;
+            const vs = speechSynthesis.getVoices() || [];
+            const de = vs.filter(v => /^de([-_]|$)/i.test(v.lang));
+            this.voice = de.find(v => /AT/i.test(v.lang)) || de.find(v => /DE/i.test(v.lang) && v.localService) ||
+                         de.find(v => /DE/i.test(v.lang)) || de[0] || null;
+        },
+        unlock() {
+            if (!this.supported || this.unlocked) return;
+            this.unlocked = true;
+            try {
+                const u = new SpeechSynthesisUtterance(' ');
+                u.volume = 0;
+                speechSynthesis.speak(u);
+            } catch (e) {}
+        },
+        stop() {
+            if (!this.supported) return;
+            this.token++;
+            if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+        },
+        say(text, opts = {}) {
+            if (!this.supported || !text) { if (opts.onfail) opts.onfail('nicht unterstützt'); return; }
+            const my = ++this.token;
+            const go = () => {
+                if (my !== this.token) return;
+                if (!this.voice) this.pickVoice();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = this.voice ? this.voice.lang : 'de-DE';
+                if (this.voice) u.voice = this.voice;
+                u.rate = opts.rate || 0.85;
+                u.volume = 1;
+                let started = false, failed = false;
+                const fail = why => { if (started || failed) return; failed = true; this.works = this.works || false; if (opts.onfail) opts.onfail(why); };
+                u.onstart = () => { started = true; this.works = true; if (opts.onstart) opts.onstart(); };
+                u.onend = () => { if (opts.onend) opts.onend(); };
+                u.onerror = e => { if (opts.onend) opts.onend(); fail(e && e.error ? e.error : 'Fehler'); };
+                try { speechSynthesis.speak(u); } catch (e) { fail('Fehler'); return; }
+                if (speechSynthesis.paused) speechSynthesis.resume();
+                // Kein Start nach 2,5 s → das Gerät bleibt stumm
+                setTimeout(() => { if (my === this.token && !started && !speechSynthesis.speaking) fail('stumm'); }, 2500);
+            };
+            if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); }
+            else go();
+        }
+    };
+
+    if (Speech.supported) {
+        Speech.pickVoice();
+        if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = () => Speech.pickVoice();
+        document.addEventListener('pointerdown', () => Speech.unlock());
+        document.addEventListener('keydown', () => Speech.unlock());
+    }
+
+    function testSpeech() {
+        const msg = document.getElementById('speech-test-msg');
+        const voice = Speech.voice ? `${Speech.voice.name} (${Speech.voice.lang})` : 'keine deutsche Stimme gefunden';
+        if (!Speech.supported) { msg.innerText = '⚠️ Dieser Browser kann nicht vorlesen.'; return; }
+        msg.innerText = `⏳ Teste … Stimme: ${voice}`;
+        Speech.say('Hallo! So klingt die Vorlese-Stimme. Der Ball.', {
+            onstart: () => { msg.innerText = `✅ Vorlesen funktioniert. Stimme: ${voice}. Hörst du nichts? Dann Lautstärke und Lautlos-Modus prüfen.`; },
+            onfail: () => { msg.innerText = `⚠️ Das Gerät hat nicht vorgelesen. Stimme: ${voice}. Bitte Lautlos-Modus, Lautstärke und die deutsche Stimme prüfen (siehe Anleitung).`; }
+        });
+    }
     document.addEventListener('keydown', () => Sound.init());
 
     function renderSoundBtn() {
@@ -2295,19 +2372,16 @@
     }
 
     function readStory() {
-        if (!('speechSynthesis' in window)) return;
-        speechSynthesis.cancel();
         const myQuestion = questionId;
-        const u = new SpeechSynthesisUtterance(document.getElementById('story-text').innerText);
-        u.lang = 'de-DE';
-        u.rate = 0.9;
         // Während des Vorlesens bleibt der Timer stehen
-        u.onstart = () => { if (myQuestion === questionId) pauseTimer(true); };
-        u.onend = u.onerror = () => { if (myQuestion === questionId) pauseTimer(false); };
-        speechSynthesis.speak(u);
+        Speech.say(document.getElementById('story-text').innerText, {
+            rate: 0.9,
+            onstart: () => { if (myQuestion === questionId) pauseTimer(true); },
+            onend: () => { if (myQuestion === questionId) pauseTimer(false); }
+        });
     }
 
-    if (!('speechSynthesis' in window)) {
+    if (!Speech.supported) {
         document.getElementById('read-btn').classList.add('hidden');
     }
 
@@ -3085,13 +3159,23 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         renderSetup();
     }
 
-    function speakWord() {
-        if (!('speechSynthesis' in window) || !q || !q.word) return;
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance([q.hint, q.word, q.hint2].filter(Boolean).join(' '));
-        u.lang = 'de-DE';
-        u.rate = 0.8;
-        speechSynthesis.speak(u);
+    function speakWord(opts = {}) {
+        if (!q || !q.word) return;
+        Speech.say([q.hint, q.word, q.hint2].filter(Boolean).join(' '), { rate: 0.8, ...opts });
+    }
+
+    // Hördiktat ohne Ton: Wort kurz zeigen, damit die Übung trotzdem klappt
+    function listenFallback(myId) {
+        if (myId !== questionId || !q || q.variant !== 'listen' || isLocked) return;
+        const big = document.getElementById('word-big');
+        const prompt = document.getElementById('word-prompt');
+        prompt.innerText = '🔇 Kein Ton – schau dir das Wort kurz an, dann schreib es!';
+        big.innerHTML = (q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '') + escapeHtml(q.word) + (q.hint2 ? ` <span class="hint">${escapeHtml(q.hint2)}</span>` : '');
+        setTimeout(() => {
+            if (myId !== questionId || isLocked) return;
+            big.classList.add('hidden-word');
+            big.innerText = '🙈 Jetzt schreiben!';
+        }, WORD_SHOW_MS);
     }
 
     function recordWord(pid, word, ok) {
@@ -3109,7 +3193,8 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
 
     function generateWordQuestion() {
         const pid = currentPid();
-        const canSpeak = 'speechSynthesis' in window;
+        // Hördiktat nur anbieten, wenn das Gerät vorlesen kann (und nicht schon stumm blieb)
+        const canSpeak = Speech.supported && Speech.works !== false;
         const kinds = ['case', 'gap', 'pick', 'scramble', 'write'].concat(canSpeak ? ['listen'] : []);
         let variant = game.task === 'mixed' ? drawFromBag('wordKind', kinds, game.lastWordKind) : game.task;
         if (variant === 'listen' && !canSpeak) variant = 'write';
@@ -3217,9 +3302,15 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         }
 
         box.classList.remove('hidden');
-        document.getElementById('word-listen').classList.toggle('hidden', !('speechSynthesis' in window));
+        document.getElementById('word-listen').classList.toggle('hidden', !Speech.supported);
         renderWordAnswers(options);
-        if (['write', 'listen', 'case', 'pick'].includes(variant)) setTimeout(() => { if (q && q.word === w.word) speakWord(); }, 150);
+        if (['write', 'listen', 'case', 'pick'].includes(variant)) {
+            const myId = questionId;
+            setTimeout(() => {
+                if (myId !== questionId) return;
+                speakWord(variant === 'listen' ? { onfail: () => listenFallback(myId) } : {});
+            }, 150);
+        }
     }
 
     function renderWordAnswers(options) {
@@ -3425,7 +3516,7 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         const fbEl = document.getElementById('feedback-text');
         fbEl.innerText = '';
         fbEl.className = 'feedback-overlay';
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        Speech.stop();
         resetPitch();
 
         const clockBox = document.getElementById('clock-box');
@@ -3918,7 +4009,7 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
     function resetToMenu() {
         stopTimer();
         document.body.classList.remove('clock-game');
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        Speech.stop();
         document.getElementById('end-screen').classList.add('hidden');
         document.getElementById('game-screen').classList.add('hidden');
         document.getElementById('setup-screen').classList.remove('hidden');
