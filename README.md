@@ -106,16 +106,19 @@ Nach jeder Antwort erscheint ein **💡 Merk-Tipp** (z.B. „Verlängern: Hun-de
 
 ```
 # Lernwörter 9
-Zu[ck]er
-L[ie]be
-fa[h]ren
+der Ba[ll]
+das Wa[ss]er
+kö[nn]en – es ka[nn]
 
 # Lernwörter 10
-Hun[d]
-So[nn]e
+das Zi[mm]er
+la[ss]en – er l[ä][ss]t
+i[mm]er
 ```
 
-Jede Liste beginnt mit `#` und ihrem Namen, darunter ein Wort pro Zeile – genau so geschrieben, wie es richtig ist. Die knifflige Stelle steht in eckigen Klammern; ohne Klammern sucht das Spiel sie selbst. Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Listen stehen in [`index.html`](index.html) bei `DEFAULT_WORD_TEXT`.
+Jede Liste beginnt mit `#` und ihrem Namen, darunter ein Wort pro Zeile – genau so geschrieben, wie es richtig ist. Die knifflige Stelle steht in eckigen Klammern; ohne Klammern sucht das Spiel sie selbst. Ein Begleitwort davor (der/die/das, er/sie/es …) wird als Hinweis angezeigt, z.B. „sie i_t“; mehrere Formen in einer Zeile werden mit „–“ getrennt und als eigene Wörter geübt.
+
+Mitgeliefert sind **Lernwörter 9** (nn / ll / ss) und **Lernwörter 10** (ff / mm / ss). Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Listen stehen in [`index.html`](index.html) bei `DEFAULT_WORD_TEXT`.
 
 **🔁 Knifflige Aufgaben kommen wieder:** Was ein Kind falsch beantwortet, kommt in den nächsten Spielen öfter dran (markiert mit „🔁 Übungsaufgabe“), bis es zweimal richtig gelöst wurde.
 

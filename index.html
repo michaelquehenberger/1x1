@@ -1129,6 +1129,8 @@
         }
 
         .word-big.hidden-word { color: var(--label-2); font-size: 28px; }
+        .word-big .hint { color: var(--label-2); font-weight: 400; }
+        .word-prompt .hint-line { color: var(--label); font-weight: 400; font-size: 28px; }
 
         .word-tip {
             font-size: 17px;
@@ -2578,42 +2580,24 @@
     const WORD_SHOW_MS = 4000;       // So lange ist das Merkwort sichtbar
 
     // Mitgelieferte Listen. Format: "# Name", dann ein Wort pro Zeile; [ ] markiert die knifflige Stelle.
-    const DEFAULT_WORD_TEXT = `# Beispielwörter
-Zu[ck]er
-Bä[ck]er
-ba[ck]en
-di[ck]
-Ka[tz]e
-Pla[tz]
-si[tz]en
-L[ie]be
-T[ie]r
-Sp[ie]l
-l[ie]gen
-Hun[d]
-Wal[d]
-kal[t]
-Kor[b]
-lie[b]
-Ber[g]
-Zu[g]
-U[h]r
-fa[h]ren
-Stra[ß]e
-Fu[ß]
-gro[ß]
-Wa[ss]er
-Ba[ll]
-So[nn]e
-Mu[tt]er
-schwi[mm]en
-B[äu]me
-H[äu]ser
-M[ä]dchen
-[V]ater
-[V]ogel
-[St]ein
-[Sp]ort`;
+    const DEFAULT_WORD_TEXT = `# Lernwörter 9
+der Ba[ll]
+das Wa[ss]er
+kö[nn]en – es ka[nn]
+re[nn]en – es re[nn]t
+wo[ll]en – sie wi[ll]
+so[ll]en – er so[ll]
+ro[ll]en – es ro[ll]t
+ste[ll]en – sie ste[ll]t
+
+# Lernwörter 10
+das Zi[mm]er
+ko[mm]en – sie ko[mm]t
+tre[ff]en – er tri[ff]t
+fre[ss]en – es fri[ss]t
+e[ss]en – sie i[ss]t
+la[ss]en – er l[ä][ss]t
+i[mm]er`;
 
     // Mögliche Schreibweisen je kniffliger Stelle (erste = typischer Fehler steht dahinter)
     const ALT = {
@@ -2634,17 +2618,21 @@ M[ä]dchen
         ck: { label: 'ck oder k', tip: 'Nach einem <b>kurzen</b> Selbstlaut schreibt man <b>ck</b> (Zu<b>ck</b>er). Nach einem langen oder nach l, n, r nur <b>k</b> (Hai<b>k</b>e, Bal<b>k</b>en).' },
         tz: { label: 'tz oder z', tip: 'Nach einem <b>kurzen</b> Selbstlaut schreibt man <b>tz</b> (Ka<b>tz</b>e). Nach l, n, r oder langem Selbstlaut nur <b>z</b> (Her<b>z</b>, Brezel).' },
         hartweich: { label: 'b/p · d/t · g/k', tip: '<b>Verlängern!</b> Sprich das Wort länger: Hun<b>d</b> → Hun-<b>d</b>e, Ber<b>g</b> → Ber-<b>g</b>e, kal<b>t</b> → kal-<b>t</b>er. Dann hörst du den richtigen Buchstaben.' },
-        ss: { label: 's · ss · ß', tip: 'Nach einem <b>langen</b> Selbstlaut oder ei/au: <b>ß</b> (Fu<b>ß</b>, Stra<b>ß</b>e). Nach einem <b>kurzen</b> Selbstlaut: <b>ss</b> (Wa<b>ss</b>er).' },
+        ss: { label: 's · ss · ß', tip: 'Nach einem <b>kurzen</b> Selbstlaut: <b>ss</b> (Wa<b>ss</b>er, e<b>ss</b>en – sie i<b>ss</b>t). Nach einem <b>langen</b> Selbstlaut oder ei/au: <b>ß</b> (Fu<b>ß</b>, Stra<b>ß</b>e).' },
         h: { label: 'Dehnungs-h', tip: 'Das <b>h</b> hört man nicht – es macht den Selbstlaut davor lang (U<b>h</b>r, fa<b>h</b>ren). Diese Wörter muss man sich merken.' },
-        ae: { label: 'ä oder e · äu oder eu', tip: 'Gibt es ein verwandtes Wort mit <b>a</b> oder <b>au</b>? Dann <b>ä</b> bzw. <b>äu</b>: B<b>äu</b>me → B<b>au</b>m, H<b>äu</b>ser → H<b>au</b>s.' },
-        doppel: { label: 'doppelter Mitlaut', tip: 'Nach einem <b>kurzen</b> Selbstlaut kommt oft ein <b>doppelter</b> Mitlaut: Ba<b>ll</b>, So<b>nn</b>e, Mu<b>tt</b>er.' },
+        ae: { label: 'ä oder e · äu oder eu', tip: 'Gibt es ein verwandtes Wort mit <b>a</b> oder <b>au</b>? Dann <b>ä</b> bzw. <b>äu</b>: l<b>ä</b>sst → l<b>a</b>ssen, B<b>äu</b>me → B<b>au</b>m.' },
+        doppel: { label: 'doppelter Mitlaut', tip: 'Nach einem <b>kurzen</b> Selbstlaut kommt ein <b>doppelter</b> Mitlaut: Ba<b>ll</b>, Zi<b>mm</b>er, tre<b>ff</b>en. Und er bleibt auch in den anderen Formen: re<b>nn</b>en – es re<b>nn</b>t, ko<b>mm</b>en – sie ko<b>mm</b>t.' },
         v: { label: 'v oder f', tip: 'Manche Wörter schreibt man mit <b>v</b>, obwohl man f hört: <b>V</b>ater, <b>V</b>ogel, <b>v</b>iel. Die muss man sich merken.' },
         stsp: { label: 'st / sp am Anfang', tip: 'Am Wortanfang hört man „scht“ und „schp“, man schreibt aber <b>st</b> und <b>sp</b>: <b>St</b>ein, <b>Sp</b>ort.' },
         andere: { label: 'andere', tip: 'Schau dir das Wort genau an und sprich es langsam in Silben.' }
     };
 
-    const CASE_TIP_NOUN = 'Nomen schreibt man <b>groß</b>. Probe: Kann man <b>der, die, das</b> davorsetzen? Der Zucker ✓';
-    const CASE_TIP_SMALL = 'Tunwörter und Wiewörter schreibt man <b>klein</b>. Probe: „der backen“ geht nicht ✗ → klein.';
+
+    function caseTip(w) {
+        const noun = w.word[0] !== w.word[0].toLowerCase();
+        if (noun) return `Nomen schreibt man <b>groß</b>. Probe: Kann man <b>der, die, das</b> davorsetzen? ${w.hint ? `<b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}` : 'der Ball'} ✓`;
+        return `Tunwörter und Wiewörter schreibt man <b>klein</b>. ${w.hint ? `Man sagt: <b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}` : 'Probe: „der rennen“ geht nicht ✗'} → klein.`;
+    }
 
     function markCategory(m) {
         const t = m.toLowerCase();
@@ -2707,6 +2695,21 @@ M[ä]dchen
                 return;
             }
             if (!cur) { cur = { name: 'Lernwörter', words: [] }; lists.push(cur); }
+            // Mehrere Formen in einer Zeile: "können – es kann"
+            l.split(/\s+[–—-]\s+/).forEach(part => addWordEntry(cur, part.trim()));
+        });
+        return lists.filter(x => x.words.length);
+    }
+
+    // Begleitwort davor (der/die/das, er/sie/es …) wird als Hinweis gespeichert
+    const HINT_WORDS = ['der', 'die', 'das', 'ein', 'eine', 'er', 'sie', 'es', 'ich', 'du', 'wir', 'ihr', 'man'];
+
+    function addWordEntry(cur, l) {
+        if (!l) return;
+        let hint = '';
+        const m = l.match(/^(\S+)\s+(\S+)$/);
+        if (m && HINT_WORDS.includes(m[1].toLowerCase())) { hint = m[1]; l = m[2]; }
+        {
             let word = '', marks = [];
             for (let k = 0; k < l.length; k++) {
                 if (l[k] === '[') {
@@ -2721,13 +2724,12 @@ M[ä]dchen
                 }
             }
             word = word.trim();
-            if (!word || /\s/.test(word)) { if (word) cur.words.push({ word, marks: [] }); return; }
+            if (!word || /\s/.test(word)) { if (word) cur.words.push({ word, hint, marks: [] }); return; }
             if (!marks.length) marks = autoMarks(word);
             marks = marks.map(mk => ({ ...mk, text: word.substr(mk.i, mk.len) }))
                          .map(mk => ({ ...mk, cat: markCategory(mk.text), alts: alternatives(mk.text) }));
-            if (!cur.words.some(w => w.word === word)) cur.words.push({ word, marks });
-        });
-        return lists.filter(x => x.words.length);
+            if (!cur.words.some(w => w.word === word)) cur.words.push({ word, hint, marks });
+        }
     }
 
     let wordText = (() => { const t = load('arena-words', null); return typeof t === 'string' && t.trim() ? t : DEFAULT_WORD_TEXT; })();
@@ -2735,7 +2737,7 @@ M[ä]dchen
 
     function selectedWordLists() {
         const names = wordLists.map(l => l.name);
-        if (!Array.isArray(settings.wordLists)) settings.wordLists = names.slice(0, 1);
+        if (!Array.isArray(settings.wordLists)) settings.wordLists = names.slice();
         settings.wordLists = settings.wordLists.filter(n => names.includes(n));
         if (!settings.wordLists.length && names.length) settings.wordLists = [names[0]];
         return wordLists.filter(l => settings.wordLists.includes(l.name));
@@ -2770,7 +2772,7 @@ M[ä]dchen
         });
         const count = wordPool('case', 'all').length;
         document.getElementById('wordlist-info').innerText = `${count} Wörter ausgewählt.` +
-            (wordLists.some(l => l.name === 'Beispielwörter') ? ' Die Beispielwörter sind Platzhalter, bis die echten Lernwörter eingetragen sind (Eltern-Bereich → Lernwörter bearbeiten).' : '');
+            '';
 
         renderChoices('wordtask-group', [
             { val: 'case', label: '🔠 Groß oder klein?', sub: 'Die richtige Schreibung antippen' },
@@ -2789,7 +2791,7 @@ M[ä]dchen
         renderChoices('wordcat-group', [{ val: 'all', label: '✨ Alle', sub: 'Alle kniffligen Stellen' }].concat(
             Object.keys(WORD_CATS).filter(c => present.has(c)).map(c => ({
                 val: c, label: WORD_CATS[c].label,
-                sub: `${wordPool('gap', c).length} Wörter`
+                sub: (n => `${n} ${n === 1 ? 'Wort' : 'Wörter'}`)(wordPool('gap', c).length)
             }))
         ), settings.wordCat, v => { settings.wordCat = v; saveSettings(); renderSetup(); });
 
@@ -2820,7 +2822,7 @@ M[ä]dchen
     function speakWord() {
         if (!('speechSynthesis' in window) || !q || !q.word) return;
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(q.word);
+        const u = new SpeechSynthesisUtterance((q.hint ? q.hint + ' ' : '') + q.word);
         u.lang = 'de-DE';
         u.rate = 0.8;
         speechSynthesis.speak(u);
@@ -2861,7 +2863,8 @@ M[ä]dchen
         if (!marks.length) marks = usableMarks(w, 'all');
         if (variant === 'gap' && !marks.length) variant = 'pick';
 
-        q = { word: w.word, entry: w, variant, accept: new Set([w.word]), answerText: w.word, fromReview };
+        q = { word: w.word, entry: w, variant, accept: new Set([w.word]), answerText: w.word, fromReview, hint: w.hint || '' };
+        const hintHtml = q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '';
 
         const box = document.getElementById('word-box');
         const big = document.getElementById('word-big');
@@ -2878,20 +2881,20 @@ M[ä]dchen
             prompt.innerText = 'Wie schreibt man das Wort richtig?';
             big.classList.add('hidden');
             options = shuffle([w.word, toggleFirst(w.word)]);
-            q.tip = w.word[0] !== w.word[0].toLowerCase() ? CASE_TIP_NOUN : CASE_TIP_SMALL;
+            q.tip = caseTip(w);
         } else if (variant === 'gap') {
             const mk = pick(marks);
             q.mark = mk;
             const opts = mk.alts.slice(0, 3);
             prompt.innerText = 'Welche Buchstaben fehlen?';
-            big.innerHTML = escapeHtml(w.word.slice(0, mk.i)) + '<span class="gap">?</span>' + escapeHtml(w.word.slice(mk.i + mk.len));
+            big.innerHTML = hintHtml + escapeHtml(w.word.slice(0, mk.i)) + '<span class="gap">?</span>' + escapeHtml(w.word.slice(mk.i + mk.len));
             catEl.innerText = WORD_CATS[mk.cat].label;
             catEl.classList.remove('hidden');
             q.gapOptions = shuffle(opts.map(a => matchCase(mk.i === 0 ? w.word : '', a)));
             q.accept = new Set([mk.text]);
             q.tip = WORD_CATS[mk.cat].tip;
         } else if (variant === 'pick') {
-            prompt.innerText = 'Welches Wort ist richtig geschrieben?';
+            prompt.innerHTML = 'Welches Wort ist richtig geschrieben?' + (q.hint ? `<br><span class="hint-line">${escapeHtml(q.hint)} …</span>` : '');
             big.classList.add('hidden');
             const wrong = [];
             marks.forEach(mk => mk.alts.forEach(a => {
@@ -2913,12 +2916,12 @@ M[ä]dchen
             if (!picked.includes(caseWrong)) picked.push(caseWrong);
             shuffle(wrong).forEach(v => { if (picked.length < 3 && !picked.includes(v)) picked.push(v); });
             options = shuffle([w.word, ...picked.slice(0, 3)]);
-            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : (w.word[0] !== w.word[0].toLowerCase() ? CASE_TIP_NOUN : CASE_TIP_SMALL);
+            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
         } else {
             // Merkwort: anschauen + anhören, dann verschwindet es
             prompt.innerText = 'Schau genau und merk dir das Wort!';
-            big.innerText = w.word;
-            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : (w.word[0] !== w.word[0].toLowerCase() ? CASE_TIP_NOUN : CASE_TIP_SMALL);
+            big.innerHTML = hintHtml + escapeHtml(w.word);
+            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
         }
 
         box.classList.remove('hidden');
@@ -3304,7 +3307,7 @@ M[ä]dchen
         if (q.word) {
             const big = document.getElementById('word-big');
             big.classList.remove('hidden', 'hidden-word');
-            big.innerText = q.word;
+            big.innerHTML = (q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '') + escapeHtml(q.word);
             const input = document.getElementById('word-input');
             if (input) input.disabled = true;
             const done = document.getElementById('word-done');
