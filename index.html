@@ -1094,6 +1094,108 @@
 
         body.clock-game .pitch { max-width: 300px; }
 
+        /* ---------- Lernwörter ---------- */
+        .word-box { margin: 0 0 16px 0; }
+
+        .word-prompt {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            margin: 4px 0 12px 0;
+        }
+
+        .word-big {
+            font-family: var(--font-display);
+            font-size: 52px;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: var(--raised);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 14px 18px;
+            margin: 0 auto 12px auto;
+            display: inline-block;
+            min-width: 60%;
+            overflow-wrap: anywhere;
+        }
+
+        .word-big .gap {
+            display: inline-block;
+            min-width: 1.4em;
+            border-bottom: 5px solid var(--blue);
+            color: var(--blue-accessible);
+            margin: 0 2px;
+        }
+
+        .word-big.hidden-word { color: var(--label-2); font-size: 28px; }
+        .word-big .hint { color: var(--label-2); font-weight: 400; }
+        .word-prompt .hint-line { color: var(--label); font-weight: 400; font-size: 28px; }
+
+        .word-tip {
+            font-size: 17px;
+            line-height: 24px;
+            background: rgba(255, 204, 0, 0.22);
+            border-radius: var(--radius-lg);
+            padding: 10px 14px;
+            margin: 12px auto 0 auto;
+            max-width: 520px;
+            text-align: left;
+        }
+
+        .word-cat {
+            display: inline-block;
+            font-size: 15px;
+            font-weight: 600;
+            background: var(--raised);
+            border-radius: var(--radius-pill);
+            padding: 4px 12px;
+            margin-bottom: 8px;
+        }
+
+        .answers-grid.word-answers .ans-btn { font-size: 28px; padding: 14px 8px; overflow-wrap: anywhere; }
+
+        .word-input {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 12px auto;
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            text-align: center;
+            padding: 12px;
+            min-height: 64px;
+            border-radius: var(--radius-lg);
+            border: 3px solid var(--blue);
+            background: var(--raised);
+            color: var(--label);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .word-input:disabled { border-color: var(--gray-3); opacity: 0.6; }
+        .word-input.correct, .word-input.wrong { border-color: transparent; }
+
+        .word-editor { margin-top: 16px; }
+        .word-editor summary { cursor: pointer; text-align: center; color: var(--blue-accessible); font-weight: 600; }
+
+        .word-editor textarea {
+            width: 100%;
+            min-height: 260px;
+            margin-top: 10px;
+            font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            font-size: 15px;
+            line-height: 1.5;
+            padding: 12px;
+            border-radius: var(--radius-lg);
+            border: none;
+            background: var(--inner);
+            color: var(--label);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
         /* ---------- Sammelalbum ---------- */
         .modal {
             position: fixed;
@@ -1245,6 +1347,23 @@
             <div class="choice-group" id="clocktask-group"></div>
         </div>
 
+        <div class="setup-section words-only">
+            <strong class="sec-title" data-t="Welche Lernwörter?"></strong>
+            <div class="table-picker"><div class="chips" id="wordlist-chips"></div></div>
+            <div class="rule-hint" id="wordlist-info"></div>
+        </div>
+
+        <div class="setup-section words-only">
+            <strong class="sec-title" data-t="Übung:"></strong>
+            <div class="choice-group" id="wordtask-group"></div>
+        </div>
+
+        <div class="setup-section words-only" id="wordcat-section">
+            <strong class="sec-title" data-t="Besonderheit:"></strong>
+            <div class="choice-group" id="wordcat-group"></div>
+            <div class="rule-hint">⭐ Geschafft = mindestens 7 von 10 richtig. Jeder Stern bringt einen Sticker fürs Album!</div>
+        </div>
+
         <div class="extras">
             <div class="setup-section">
                 <strong class="sec-title" data-t="Zeit:"></strong>
@@ -1267,6 +1386,16 @@
                 <button type="button" onclick="resetProgress()">🗑️ Fortschritt zurücksetzen</button>
                 <button type="button" onclick="reloadFresh()">🔄 Neueste Version laden</button>
             </div>
+            <details class="word-editor" id="word-editor">
+                <summary>📝 Lernwörter bearbeiten</summary>
+                <p class="rule-hint" style="margin-top: 10px;">Jede Liste beginnt mit <b>#</b> und ihrem Namen. Darunter ein Wort pro Zeile, genau so geschrieben, wie es richtig ist (groß oder klein). Die knifflige Stelle kommt in eckige Klammern, z.B. <b>Zu[ck]er</b>, <b>L[ie]be</b>, <b>Hun[d]</b>, <b>U[h]r</b>, <b>So[nn]e</b>. Ohne Klammern sucht das Spiel die Stelle selbst. Gespeichert wird nur auf diesem Gerät.</p>
+                <textarea id="word-text" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                <div class="parent-buttons">
+                    <button type="button" onclick="saveWordText()">💾 Speichern</button>
+                    <button type="button" onclick="resetWordText()">↩︎ Mitgelieferte Listen</button>
+                </div>
+                <div class="rule-hint" id="word-editor-msg" style="text-align: center; margin-top: 8px;"></div>
+            </details>
         </details>
     </div>
 
@@ -1342,7 +1471,14 @@
                     <button class="hand-btn m" id="pick-m" type="button" onclick="pickHand('m')">🔵 Großer Zeiger<br><small>Minuten</small></button>
                 </div>
             </div>
+            <div class="word-box hidden" id="word-box">
+                <div class="word-cat hidden" id="word-cat"></div>
+                <div class="word-prompt" id="word-prompt"></div>
+                <div class="word-big" id="word-big"></div>
+                <div><button class="read-btn" id="word-listen" type="button" onclick="speakWord()">🔊 Anhören</button></div>
+            </div>
             <div id="answers-container"></div>
+            <div class="word-tip hidden" id="word-tip"></div>
             <div class="feedback-overlay" id="feedback-text"></div>
         </div>
     </div>
@@ -1459,7 +1595,8 @@
     let settings = Object.assign(
         { selected: ['ilian', 'johan'], captains: {}, numbers: {}, level: 1, mode: 'versus',
           task: 'calc', timer: false, answer: 'choice', sound: true, tables: [2, 5, 10],
-          game: 'math', clockLevel: 1, clockTask: 'read' },
+          game: 'math', clockLevel: 1, clockTask: 'read',
+          wordLists: null, wordTask: 'mixed', wordCat: 'all' },
         loadObj('arena-settings')
     );
     // Einstellungen prüfen, damit ein alter oder beschädigter Stand den Start nie blockiert
@@ -1474,7 +1611,9 @@
     if (![1, 2, 3].includes(settings.clockLevel)) settings.clockLevel = 1;
     if (!['calc', 'div', 'story', 'mixed'].includes(settings.task)) settings.task = 'calc';
     if (!['read', 'write', 'set', 'mixed'].includes(settings.clockTask)) settings.clockTask = 'read';
-    if (!['math', 'clock'].includes(settings.game)) settings.game = 'math';
+    if (!['math', 'clock', 'words'].includes(settings.game)) settings.game = 'math';
+    if (!['case', 'gap', 'pick', 'write', 'mixed'].includes(settings.wordTask)) settings.wordTask = 'mixed';
+    if (typeof settings.wordCat !== 'string') settings.wordCat = 'all';
     if (!['choice', 'type'].includes(settings.answer)) settings.answer = 'choice';
     if (!['solo', 'versus', 'coop'].includes(settings.mode)) settings.mode = 'versus';
     const photos = {};
@@ -1539,7 +1678,8 @@
             const shown = Math.min(w, WINS_TO_UNLOCK);
             const extra = w > WINS_TO_UNLOCK ? ` +${w - WINS_TO_UNLOCK}` : '';
             return `<span>${LEVELS[l].icon} ${'⭐'.repeat(shown)}${'☆'.repeat(WINS_TO_UNLOCK - shown)}${extra}</span>`;
-        }).join('') + (clockStars(pid) ? `<span>🕐 ${clockStars(pid)}⭐</span>` : '');
+        }).join('') + (clockStars(pid) ? `<span>🕐 ${clockStars(pid)}⭐</span>` : '')
+            + (progress[pid] && progress[pid].w ? `<span>📝 ${progress[pid].w}⭐</span>` : '');
     }
 
     const clockStars = pid => [1, 2, 3].reduce((sum, l) => sum + ((progress[pid] && progress[pid]['c' + l]) || 0), 0);
@@ -1724,8 +1864,11 @@
         const box = document.getElementById('parent-stats');
         box.innerHTML = PLAYERS.map(p => {
             const s = stats[p.id];
-            const clockLine = s && s.clock
-                ? `<div class="ps-review">🕐 Uhr: ${Math.round(s.clock.r / (s.clock.r + s.clock.w) * 100)}% richtig (${s.clock.r + s.clock.w}×)</div>` : '';
+            const wordLine = s && s.words && (s.words.r + s.words.w)
+                ? `<div class="ps-review">📝 Lernwörter: ${Math.round(s.words.r / (s.words.r + s.words.w) * 100)}% richtig (${s.words.r + s.words.w}×)`
+                  + (s.wr && Object.keys(s.wr).length ? ` · üben: ${Object.keys(s.wr).map(escapeHtml).join(', ')}` : '') + `</div>` : '';
+            const clockLine = (s && s.clock
+                ? `<div class="ps-review">🕐 Uhr: ${Math.round(s.clock.r / (s.clock.r + s.clock.w) * 100)}% richtig (${s.clock.r + s.clock.w}×)</div>` : '') + wordLine;
             if (!s || !Object.keys(s.f).length) {
                 return `<div class="ps-player"><b>${p.dot} ${p.name}</b><div style="margin-top:6px">${clockLine ? 'Noch keine 1x1-Aufgaben gespielt.' : 'Noch keine Aufgaben gespielt.'}</div>${clockLine}</div>`;
             }
@@ -1851,12 +1994,16 @@
 
         // Spiel: 1x1 oder Uhr
         const isClock = settings.game === 'clock';
+        const isWords = settings.game === 'words';
         renderChoices('game-group', [
             { val: 'math', label: '⚽ 1x1-Training', sub: 'Malnehmen, Teilen, Textaufgaben' },
-            { val: 'clock', label: '🕐 Uhr-Training', sub: 'Uhr lesen & stellen' }
+            { val: 'clock', label: '🕐 Uhr-Training', sub: 'Uhr lesen & stellen' },
+            { val: 'words', label: '📝 Lernwörter', sub: 'Richtig schreiben üben' }
         ], settings.game, v => { settings.game = v; saveSettings(); renderSetup(); });
-        document.querySelectorAll('.math-only').forEach(el => el.classList.toggle('hidden', isClock));
+        document.querySelectorAll('.math-only').forEach(el => el.classList.toggle('hidden', settings.game !== 'math'));
         document.querySelectorAll('.clock-only').forEach(el => el.classList.toggle('hidden', !isClock));
+        document.querySelectorAll('.words-only').forEach(el => el.classList.toggle('hidden', !isWords));
+        if (isWords) renderWordSetup();
 
         renderChoices('clocklevel-group', [1, 2, 3].map(l => ({
             val: l, label: `${CLOCK_LEVELS[l].icon} ${CLOCK_LEVELS[l].name}`, sub: CLOCK_LEVELS[l].desc
@@ -1916,6 +2063,7 @@
             { val: false, label: '😌 Ohne Timer', sub: 'In Ruhe nachdenken' },
             { val: true, label: '⏱️ Mit Timer', sub: isClock
                 ? `Antippen ${TIME_CLOCK_READ} s · sonst ${TIME_CLOCK_WORK} s`
+                : isWords ? `Antippen ${TIME_WORD_CHOICE} s · Schreiben ${TIME_WORD_WRITE} s`
                 : `Rechnen ${TIME_CALC} s · Text ${TIME_STORY} s` }
         ], settings.timer, v => { settings.timer = v; saveSettings(); renderSetup(); });
 
@@ -2426,6 +2574,403 @@
         document.getElementById('t-m-val').innerText = clockTyped.m || '__';
     }
 
+    // ================= Lernwörter =================
+    const TIME_WORD_CHOICE = 12;     // Antippen
+    const TIME_WORD_WRITE = 30;      // Merkwort schreiben (inkl. Anschauen)
+    const WORD_SHOW_MS = 4000;       // So lange ist das Merkwort sichtbar
+
+    // Mitgelieferte Listen. Format: "# Name", dann ein Wort pro Zeile; [ ] markiert die knifflige Stelle.
+    const DEFAULT_WORD_TEXT = `# Lernwörter 9
+der Ba[ll]
+das Wa[ss]er
+kö[nn]en – es ka[nn]
+re[nn]en – es re[nn]t
+wo[ll]en – sie wi[ll]
+so[ll]en – er so[ll]
+ro[ll]en – es ro[ll]t
+ste[ll]en – sie ste[ll]t
+
+# Lernwörter 10
+das Zi[mm]er
+ko[mm]en – sie ko[mm]t
+tre[ff]en – er tri[ff]t
+fre[ss]en – es fri[ss]t
+e[ss]en – sie i[ss]t
+la[ss]en – er l[ä][ss]t
+i[mm]er`;
+
+    // Mögliche Schreibweisen je kniffliger Stelle (erste = typischer Fehler steht dahinter)
+    const ALT = {
+        'ie': ['ie', 'i', 'ih'], 'i': ['i', 'ie'], 'ih': ['ih', 'ie', 'i'], 'ieh': ['ieh', 'ie', 'i'],
+        'ck': ['ck', 'k', 'kk'], 'k': ['k', 'ck'],
+        'tz': ['tz', 'z', 'zz'], 'z': ['z', 'tz'],
+        'ß': ['ß', 'ss', 's'], 'ss': ['ss', 'ß', 's'], 's': ['s', 'ss', 'ß'],
+        'b': ['b', 'p'], 'p': ['p', 'b'], 'd': ['d', 't'], 't': ['t', 'd'], 'g': ['g', 'k'],
+        'h': ['h', ''],
+        'ä': ['ä', 'e'], 'e': ['e', 'ä'], 'äu': ['äu', 'eu'], 'eu': ['eu', 'äu'], 'ei': ['ei', 'ai'], 'ai': ['ai', 'ei'],
+        'v': ['v', 'f'], 'f': ['f', 'v'], 'st': ['st', 'scht'], 'sp': ['sp', 'schp'], 'pf': ['pf', 'f'],
+        'aa': ['aa', 'a', 'ah'], 'ee': ['ee', 'e', 'eh'], 'oo': ['oo', 'o', 'oh'],
+        'qu': ['qu', 'kw'], 'chs': ['chs', 'x', 'ks'], 'x': ['x', 'chs', 'ks'], 'ch': ['ch', 'sch'], 'sch': ['sch', 'sh']
+    };
+
+    const WORD_CATS = {
+        ie: { label: '🔵 langes i (ie)', tip: 'Ein lang gesprochenes i schreibt man meistens <b>ie</b>: L-<b>ie</b>-be, T-<b>ie</b>-r.' },
+        ck: { label: 'ck oder k', tip: 'Nach einem <b>kurzen</b> Selbstlaut schreibt man <b>ck</b> (Zu<b>ck</b>er). Nach einem langen oder nach l, n, r nur <b>k</b> (Hai<b>k</b>e, Bal<b>k</b>en).' },
+        tz: { label: 'tz oder z', tip: 'Nach einem <b>kurzen</b> Selbstlaut schreibt man <b>tz</b> (Ka<b>tz</b>e). Nach l, n, r oder langem Selbstlaut nur <b>z</b> (Her<b>z</b>, Brezel).' },
+        hartweich: { label: 'b/p · d/t · g/k', tip: '<b>Verlängern!</b> Sprich das Wort länger: Hun<b>d</b> → Hun-<b>d</b>e, Ber<b>g</b> → Ber-<b>g</b>e, kal<b>t</b> → kal-<b>t</b>er. Dann hörst du den richtigen Buchstaben.' },
+        ss: { label: 's · ss · ß', tip: 'Nach einem <b>kurzen</b> Selbstlaut: <b>ss</b> (Wa<b>ss</b>er, e<b>ss</b>en – sie i<b>ss</b>t). Nach einem <b>langen</b> Selbstlaut oder ei/au: <b>ß</b> (Fu<b>ß</b>, Stra<b>ß</b>e).' },
+        h: { label: 'Dehnungs-h', tip: 'Das <b>h</b> hört man nicht – es macht den Selbstlaut davor lang (U<b>h</b>r, fa<b>h</b>ren). Diese Wörter muss man sich merken.' },
+        ae: { label: 'ä oder e · äu oder eu', tip: 'Gibt es ein verwandtes Wort mit <b>a</b> oder <b>au</b>? Dann <b>ä</b> bzw. <b>äu</b>: l<b>ä</b>sst → l<b>a</b>ssen, B<b>äu</b>me → B<b>au</b>m.' },
+        doppel: { label: 'doppelter Mitlaut', tip: 'Nach einem <b>kurzen</b> Selbstlaut kommt ein <b>doppelter</b> Mitlaut: Ba<b>ll</b>, Zi<b>mm</b>er, tre<b>ff</b>en. Und er bleibt auch in den anderen Formen: re<b>nn</b>en – es re<b>nn</b>t, ko<b>mm</b>en – sie ko<b>mm</b>t.' },
+        v: { label: 'v oder f', tip: 'Manche Wörter schreibt man mit <b>v</b>, obwohl man f hört: <b>V</b>ater, <b>V</b>ogel, <b>v</b>iel. Die muss man sich merken.' },
+        stsp: { label: 'st / sp am Anfang', tip: 'Am Wortanfang hört man „scht“ und „schp“, man schreibt aber <b>st</b> und <b>sp</b>: <b>St</b>ein, <b>Sp</b>ort.' },
+        andere: { label: 'andere', tip: 'Schau dir das Wort genau an und sprich es langsam in Silben.' }
+    };
+
+
+    function caseTip(w) {
+        const noun = w.word[0] !== w.word[0].toLowerCase();
+        if (noun) return `Nomen schreibt man <b>groß</b>. Probe: Kann man <b>der, die, das</b> davorsetzen? ${w.hint ? `<b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}` : 'der Ball'} ✓`;
+        return `Tunwörter und Wiewörter schreibt man <b>klein</b>. ${w.hint ? `Man sagt: <b>${escapeHtml(w.hint)}</b> ${escapeHtml(w.word)}` : 'Probe: „der rennen“ geht nicht ✗'} → klein.`;
+    }
+
+    function markCategory(m) {
+        const t = m.toLowerCase();
+        if (['ie', 'i', 'ih', 'ieh'].includes(t)) return 'ie';
+        if (['ck', 'k'].includes(t)) return 'ck';
+        if (['tz', 'z'].includes(t)) return 'tz';
+        if (['ß', 'ss', 's'].includes(t)) return 'ss';
+        if (['b', 'p', 'd', 't', 'g'].includes(t)) return 'hartweich';
+        if (t === 'h') return 'h';
+        if (['ä', 'e', 'äu', 'eu'].includes(t)) return 'ae';
+        if (/^([bcdfglmnprt])\1$/.test(t)) return 'doppel';
+        if (['v', 'f'].includes(t)) return 'v';
+        if (['st', 'sp'].includes(t)) return 'stsp';
+        return 'andere';
+    }
+
+    function alternatives(m) {
+        const t = m.toLowerCase();
+        if (ALT[t]) return ALT[t];
+        if (/^([bcdfglmnprt])\1$/.test(t)) return [t, t[0]];
+        if (/^[bcdfglmnprt]$/.test(t)) return [t, t + t];
+        return [t];
+    }
+
+    // Groß-/Kleinschreibung des Originals auf die Alternative übertragen
+    const matchCase = (orig, alt) => (orig && orig[0] !== orig[0].toLowerCase() && alt) ? alt[0].toUpperCase() + alt.slice(1) : alt;
+
+    // Knifflige Stellen selbst finden, wenn keine [ ] angegeben sind
+    function autoMarks(word) {
+        const lw = word.toLowerCase(), marks = [], used = new Array(lw.length).fill(false);
+        const add = (i, len) => {
+            for (let k = i; k < i + len; k++) if (used[k]) return;
+            for (let k = i; k < i + len; k++) used[k] = true;
+            marks.push({ i, len });
+        };
+        const find = re => { let m; re.lastIndex = 0; while ((m = re.exec(lw))) add(m.index + (m[1] ? m[0].indexOf(m[1]) : 0), (m[1] || m[0]).length); };
+        if (/^st/.test(lw)) add(0, 2);
+        if (/^sp/.test(lw)) add(0, 2);
+        if (/^v/.test(lw)) add(0, 1);
+        find(/ck/g); find(/tz/g); find(/äu/g); find(/ie/g); find(/ß/g); find(/ss/g); find(/ä/g);
+        find(/(bb|dd|ff|gg|ll|mm|nn|pp|rr|tt)/g);
+        find(/[aeiouäöü](h)(?=[lmnr]|$)/g);
+        const last = lw[lw.length - 1], before = lw[lw.length - 2] || '';
+        if ('bdg'.includes(last)) add(lw.length - 1, 1);
+        // t am Ende nach Selbstlaut oder l, n, r (kalt, Brot, Wort) – verlängern: kal-ter
+        if (last === 't' && 'aeiouäöülnr'.includes(before) && lw.length > 2) add(lw.length - 1, 1);
+        return marks.sort((a, b) => a.i - b.i);
+    }
+
+    function parseWordText(text) {
+        const lists = [];
+        let cur = null;
+        String(text || '').split(/\r?\n/).forEach(line => {
+            const l = line.trim();
+            if (!l) return;
+            if (l.startsWith('#')) {
+                const name = l.replace(/^#+/, '').trim() || 'Liste';
+                cur = { name, words: [] };
+                lists.push(cur);
+                return;
+            }
+            if (!cur) { cur = { name: 'Lernwörter', words: [] }; lists.push(cur); }
+            // Mehrere Formen in einer Zeile: "können – es kann"
+            l.split(/\s+[–—-]\s+/).forEach(part => addWordEntry(cur, part.trim()));
+        });
+        return lists.filter(x => x.words.length);
+    }
+
+    // Begleitwort davor (der/die/das, er/sie/es …) wird als Hinweis gespeichert
+    const HINT_WORDS = ['der', 'die', 'das', 'ein', 'eine', 'er', 'sie', 'es', 'ich', 'du', 'wir', 'ihr', 'man'];
+
+    function addWordEntry(cur, l) {
+        if (!l) return;
+        let hint = '';
+        const m = l.match(/^(\S+)\s+(\S+)$/);
+        if (m && HINT_WORDS.includes(m[1].toLowerCase())) { hint = m[1]; l = m[2]; }
+        {
+            let word = '', marks = [];
+            for (let k = 0; k < l.length; k++) {
+                if (l[k] === '[') {
+                    const end = l.indexOf(']', k);
+                    if (end < 0) continue;
+                    const part = l.slice(k + 1, end);
+                    if (part) marks.push({ i: word.length, len: part.length });
+                    word += part;
+                    k = end;
+                } else if (l[k] !== ']') {
+                    word += l[k];
+                }
+            }
+            word = word.trim();
+            if (!word || /\s/.test(word)) { if (word) cur.words.push({ word, hint, marks: [] }); return; }
+            if (!marks.length) marks = autoMarks(word);
+            marks = marks.map(mk => ({ ...mk, text: word.substr(mk.i, mk.len) }))
+                         .map(mk => ({ ...mk, cat: markCategory(mk.text), alts: alternatives(mk.text) }));
+            if (!cur.words.some(w => w.word === word)) cur.words.push({ word, hint, marks });
+        }
+    }
+
+    let wordText = (() => { const t = load('arena-words', null); return typeof t === 'string' && t.trim() ? t : DEFAULT_WORD_TEXT; })();
+    let wordLists = parseWordText(wordText);
+
+    function selectedWordLists() {
+        const names = wordLists.map(l => l.name);
+        if (!Array.isArray(settings.wordLists)) settings.wordLists = names.slice();
+        settings.wordLists = settings.wordLists.filter(n => names.includes(n));
+        if (!settings.wordLists.length && names.length) settings.wordLists = [names[0]];
+        return wordLists.filter(l => settings.wordLists.includes(l.name));
+    }
+
+    const usableMarks = (w, cat) => w.marks.filter(mk => mk.alts.length > 1 && (cat === 'all' || mk.cat === cat));
+
+    function wordPool(task, cat) {
+        const words = [];
+        selectedWordLists().forEach(l => l.words.forEach(w => { if (!words.some(x => x.word === w.word)) words.push(w); }));
+        if (task === 'case' || task === 'write' || cat === 'all') return words;
+        return words.filter(w => usableMarks(w, cat).length);
+    }
+
+    function renderWordSetup() {
+        const chips = document.getElementById('wordlist-chips');
+        chips.innerHTML = '';
+        const sel = selectedWordLists().map(l => l.name);
+        wordLists.forEach(l => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip' + (sel.includes(l.name) ? ' on' : '');
+            b.innerText = l.name;
+            b.onclick = () => {
+                const on = settings.wordLists.includes(l.name);
+                if (on && settings.wordLists.length === 1) { showSetupError('Mindestens eine Wörterliste muss ausgewählt sein.'); return; }
+                showSetupError('');
+                settings.wordLists = on ? settings.wordLists.filter(n => n !== l.name) : settings.wordLists.concat(l.name);
+                saveSettings(); renderSetup();
+            };
+            chips.appendChild(b);
+        });
+        const count = wordPool('case', 'all').length;
+        document.getElementById('wordlist-info').innerText = `${count} Wörter ausgewählt.` +
+            '';
+
+        renderChoices('wordtask-group', [
+            { val: 'case', label: '🔠 Groß oder klein?', sub: 'Die richtige Schreibung antippen' },
+            { val: 'gap', label: '🔍 Besonderheit finden', sub: 'Welche Buchstaben fehlen?' },
+            { val: 'pick', label: '✅ Welches Wort stimmt?', sub: 'Eine von vier ist richtig' },
+            { val: 'write', label: '✏️ Merkwort schreiben', sub: 'Anschauen, merken, eintippen' },
+            { val: 'mixed', label: '🎲 Gemischt', sub: 'Alles durcheinander' }
+        ], settings.wordTask, v => { settings.wordTask = v; saveSettings(); renderSetup(); });
+
+        // Nur Besonderheiten anbieten, die in den gewählten Listen vorkommen
+        const present = new Set();
+        wordPool('case', 'all').forEach(w => usableMarks(w, 'all').forEach(mk => present.add(mk.cat)));
+        if (settings.wordCat !== 'all' && !present.has(settings.wordCat)) settings.wordCat = 'all';
+        const showCat = !['case', 'write'].includes(settings.wordTask);
+        document.getElementById('wordcat-section').querySelector('.choice-group').classList.toggle('hidden', !showCat);
+        renderChoices('wordcat-group', [{ val: 'all', label: '✨ Alle', sub: 'Alle kniffligen Stellen' }].concat(
+            Object.keys(WORD_CATS).filter(c => present.has(c)).map(c => ({
+                val: c, label: WORD_CATS[c].label,
+                sub: (n => `${n} ${n === 1 ? 'Wort' : 'Wörter'}`)(wordPool('gap', c).length)
+            }))
+        ), settings.wordCat, v => { settings.wordCat = v; saveSettings(); renderSetup(); });
+
+        document.getElementById('word-text').value = wordText;
+    }
+
+    function saveWordText() {
+        const text = document.getElementById('word-text').value;
+        const parsed = parseWordText(text);
+        const msg = document.getElementById('word-editor-msg');
+        if (!parsed.length) { msg.innerText = '⚠️ Keine Wörter gefunden – bitte mindestens eine Liste mit # Name und Wörtern eintragen.'; return; }
+        wordText = text;
+        wordLists = parsed;
+        save('arena-words', text);
+        msg.innerText = `✅ Gespeichert: ${parsed.map(l => `${l.name} (${l.words.length})`).join(', ')}`;
+        renderSetup();
+    }
+
+    function resetWordText() {
+        if (!confirm('Die eigenen Änderungen verwerfen und die mitgelieferten Listen verwenden?')) return;
+        try { localStorage.removeItem('arena-words'); } catch (e) {}
+        wordText = DEFAULT_WORD_TEXT;
+        wordLists = parseWordText(wordText);
+        document.getElementById('word-editor-msg').innerText = '↩︎ Mitgelieferte Listen wiederhergestellt.';
+        renderSetup();
+    }
+
+    function speakWord() {
+        if (!('speechSynthesis' in window) || !q || !q.word) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance((q.hint ? q.hint + ' ' : '') + q.word);
+        u.lang = 'de-DE';
+        u.rate = 0.8;
+        speechSynthesis.speak(u);
+    }
+
+    function recordWord(pid, word, ok) {
+        const s = stats[pid] = stats[pid] || { f: {}, r: {} };
+        s.words = s.words || { r: 0, w: 0 };
+        s.wr = s.wr || {};
+        ok ? s.words.r++ : s.words.w++;
+        if (ok) { if (s.wr[word]) { s.wr[word]--; if (s.wr[word] <= 0) delete s.wr[word]; } }
+        else s.wr[word] = REVIEW_REPEATS;
+        save('arena-stats', stats);
+    }
+
+    const toggleFirst = w => w[0] === w[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w[0].toLowerCase() + w.slice(1);
+    const replaceMark = (w, mk, alt) => w.word.slice(0, mk.i) + matchCase(mk.i === 0 ? w.word : '', alt) + w.word.slice(mk.i + mk.len);
+
+    function generateWordQuestion() {
+        const pid = currentPid();
+        let variant = game.task === 'mixed' ? pick(['case', 'gap', 'pick', 'write']) : game.task;
+        let pool = wordPool(variant, game.wordCat);
+        if (!pool.length) { variant = 'case'; pool = wordPool('case', 'all'); }
+
+        // Wörter, die zuletzt falsch waren, kommen öfter wieder
+        const review = stats[pid] && stats[pid].wr ? pool.filter(w => stats[pid].wr[w.word]) : [];
+        let w;
+        if (review.length && Math.random() < REVIEW_CHANCE) w = pick(review);
+        else {
+            const fresh = pool.filter(x => x.word !== game.lastWord);
+            w = pick(fresh.length ? fresh : pool);
+        }
+        game.lastWord = w.word;
+        const fromReview = !!(stats[pid] && stats[pid].wr && stats[pid].wr[w.word]);
+
+        // Ohne passende knifflige Stelle geht "gap" nicht – dann "Welches Wort stimmt?"
+        let marks = usableMarks(w, game.wordCat);
+        if (!marks.length) marks = usableMarks(w, 'all');
+        if (variant === 'gap' && !marks.length) variant = 'pick';
+
+        q = { word: w.word, entry: w, variant, accept: new Set([w.word]), answerText: w.word, fromReview, hint: w.hint || '' };
+        const hintHtml = q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '';
+
+        const box = document.getElementById('word-box');
+        const big = document.getElementById('word-big');
+        const prompt = document.getElementById('word-prompt');
+        const catEl = document.getElementById('word-cat');
+        const tip = document.getElementById('word-tip');
+        tip.classList.add('hidden');
+        big.classList.remove('hidden-word', 'hidden');
+        catEl.classList.add('hidden');
+        document.getElementById('review-tag').classList.toggle('hidden', !fromReview);
+
+        let options = null;
+        if (variant === 'case') {
+            prompt.innerText = 'Wie schreibt man das Wort richtig?';
+            big.classList.add('hidden');
+            options = shuffle([w.word, toggleFirst(w.word)]);
+            q.tip = caseTip(w);
+        } else if (variant === 'gap') {
+            const mk = pick(marks);
+            q.mark = mk;
+            const opts = mk.alts.slice(0, 3);
+            prompt.innerText = 'Welche Buchstaben fehlen?';
+            big.innerHTML = hintHtml + escapeHtml(w.word.slice(0, mk.i)) + '<span class="gap">?</span>' + escapeHtml(w.word.slice(mk.i + mk.len));
+            catEl.innerText = WORD_CATS[mk.cat].label;
+            catEl.classList.remove('hidden');
+            q.gapOptions = shuffle(opts.map(a => matchCase(mk.i === 0 ? w.word : '', a)));
+            q.accept = new Set([mk.text]);
+            q.tip = WORD_CATS[mk.cat].tip;
+        } else if (variant === 'pick') {
+            prompt.innerHTML = 'Welches Wort ist richtig geschrieben?' + (q.hint ? `<br><span class="hint-line">${escapeHtml(q.hint)} …</span>` : '');
+            big.classList.add('hidden');
+            const wrong = [];
+            marks.forEach(mk => mk.alts.forEach(a => {
+                const v = replaceMark(w, mk, a);
+                if (v !== w.word && !wrong.includes(v)) wrong.push(v);
+            }));
+            // zwei Stellen zugleich falsch, falls noch Varianten fehlen
+            if (marks.length > 1) {
+                const [m1, m2] = marks;
+                m1.alts.slice(1).forEach(a1 => m2.alts.slice(1).forEach(a2 => {
+                    const first = m1.i < m2.i ? [m1, a1, m2, a2] : [m2, a2, m1, a1];
+                    const v = w.word.slice(0, first[0].i) + matchCase(first[0].i === 0 ? w.word : '', first[1]) +
+                        w.word.slice(first[0].i + first[0].len, first[2].i) + first[3] + w.word.slice(first[2].i + first[2].len);
+                    if (v !== w.word && !wrong.includes(v)) wrong.push(v);
+                }));
+            }
+            const caseWrong = toggleFirst(w.word);
+            let picked = shuffle(wrong).slice(0, 2);
+            if (!picked.includes(caseWrong)) picked.push(caseWrong);
+            shuffle(wrong).forEach(v => { if (picked.length < 3 && !picked.includes(v)) picked.push(v); });
+            options = shuffle([w.word, ...picked.slice(0, 3)]);
+            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
+        } else {
+            // Merkwort: anschauen + anhören, dann verschwindet es
+            prompt.innerText = 'Schau genau und merk dir das Wort!';
+            big.innerHTML = hintHtml + escapeHtml(w.word);
+            q.tip = marks.length ? WORD_CATS[marks[0].cat].tip : caseTip(w);
+        }
+
+        box.classList.remove('hidden');
+        document.getElementById('word-listen').classList.toggle('hidden', !('speechSynthesis' in window));
+        renderWordAnswers(options);
+        if (variant === 'write' || variant === 'case' || variant === 'pick') setTimeout(() => { if (q && q.word === w.word) speakWord(); }, 150);
+    }
+
+    function renderWordAnswers(options) {
+        const container = document.getElementById('answers-container');
+        container.innerHTML = '';
+        if (q.variant === 'write') {
+            const myId = questionId;
+            container.innerHTML = `
+                <input class="word-input" id="word-input" type="text" disabled autocomplete="off" autocorrect="off"
+                       autocapitalize="off" spellcheck="false" placeholder="…" enterkeyhint="done">
+                <button class="done-btn" id="word-done" type="button" disabled>✔ Fertig!</button>`;
+            const input = document.getElementById('word-input');
+            const done = document.getElementById('word-done');
+            const submit = () => { const v = input.value.trim(); if (v) checkAnswer(v, input); };
+            done.onclick = submit;
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+            setTimeout(() => {
+                if (myId !== questionId || isLocked) return;
+                const big = document.getElementById('word-big');
+                big.classList.add('hidden-word');
+                big.innerText = '🙈 Jetzt schreiben!';
+                document.getElementById('word-prompt').innerText = 'Schreib das Wort – achte auf groß und klein!';
+                input.disabled = false;
+                done.disabled = false;
+                input.focus();
+            }, WORD_SHOW_MS);
+            return;
+        }
+        const grid = document.createElement('div');
+        grid.className = 'answers-grid word-answers';
+        const list = q.variant === 'gap' ? q.gapOptions : options;
+        list.forEach(o => {
+            const btn = document.createElement('button');
+            btn.className = 'ans-btn';
+            btn.innerText = o === '' ? '– (nichts)' : o;
+            btn.dataset.val = o;
+            btn.onclick = () => checkAnswer(o, btn);
+            grid.appendChild(btn);
+        });
+        if (list.length === 2) grid.style.maxWidth = '450px';
+        container.appendChild(grid);
+    }
+
     // ================= Spiel =================
     let game = null;
     let q = null;          // aktuelle Aufgabe
@@ -2445,15 +2990,21 @@
         }
         if (!levelOpen(settings.level)) settings.level = 1;
         const isClock = settings.game === 'clock';
+        const isWords = settings.game === 'words';
+        if (isWords && !wordPool('case', 'all').length) {
+            showSetupError('Es sind noch keine Lernwörter eingetragen (Eltern-Bereich → Lernwörter bearbeiten).');
+            return;
+        }
         document.body.classList.toggle('clock-game', isClock);
 
         game = {
-            kind: isClock ? 'clock' : 'math',
+            kind: isClock ? 'clock' : isWords ? 'words' : 'math',
             players: sel.map(p => p.id),
-            level: isClock ? settings.clockLevel : settings.level,
+            level: isClock ? settings.clockLevel : isWords ? 'w' : settings.level,
+            wordCat: settings.wordCat,
             tables: settings.tables.slice(),
             mode: sel.length === 1 ? 'solo' : settings.mode,
-            task: isClock ? settings.clockTask : settings.task,
+            task: isClock ? settings.clockTask : isWords ? settings.wordTask : settings.task,
             timer: !!settings.timer,
             answer: settings.answer,
             turn: 0,
@@ -2518,6 +3069,17 @@
         resetPitch();
 
         const clockBox = document.getElementById('clock-box');
+        const wordBox = document.getElementById('word-box');
+        wordBox.classList.add('hidden');
+        document.getElementById('word-tip').classList.add('hidden');
+        if (game.kind === 'words') {
+            ['question-text', 'story-box'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            clockBox.classList.add('hidden');
+            generateWordQuestion();
+            if (game.timer) startTimer(q.variant === 'write' ? TIME_WORD_WRITE : TIME_WORD_CHOICE);
+            else { stopTimer(); document.getElementById('timer').classList.add('hidden'); }
+            return;
+        }
         if (game.kind === 'clock') {
             ['question-text', 'story-box', 'review-tag'].forEach(id => document.getElementById(id).classList.add('hidden'));
             clockBox.classList.remove('hidden');
@@ -2653,6 +3215,13 @@
     // Eintippen auch mit der Tastatur (Computer)
     document.addEventListener('keydown', e => {
         if (!game || document.getElementById('game-screen').classList.contains('hidden')) return;
+        if (game.kind === 'words') {
+            if (q && q.word && q.variant !== 'write' && /^[1-4]$/.test(e.key) && document.activeElement.tagName !== 'INPUT') {
+                const btn = document.querySelectorAll('.ans-btn')[parseInt(e.key, 10) - 1];
+                if (btn) btn.click();
+            }
+            return;
+        }
         if (game.kind === 'clock') {
             if (!q || !q.clock) return;
             if (q.variant === 'write') {
@@ -2693,7 +3262,8 @@
         const answerText = q.answerText || q.answer;
 
         st.asked++;
-        if (q.clock) recordClock(pid, correct);
+        if (q.word) recordWord(pid, q.word, correct);
+        else if (q.clock) recordClock(pid, correct);
         else recordFact(pid, q.key, correct);
 
         if (correct) {
@@ -2729,7 +3299,23 @@
                 : `Gehalten! Richtig wäre ${answerText} gewesen. 🧤`;
             // Beim Zeiger-Stellen zeigt die Uhr danach die richtige Zeit
             if (q.clock && q.variant === 'set') setHands(to12(q.H), q.m);
+
             feedback.className = 'feedback-overlay fb-bad';
+        }
+
+        // Lernwörter: richtiges Wort zeigen und Merk-Tipp einblenden
+        if (q.word) {
+            const big = document.getElementById('word-big');
+            big.classList.remove('hidden', 'hidden-word');
+            big.innerHTML = (q.hint ? `<span class="hint">${escapeHtml(q.hint)}</span> ` : '') + escapeHtml(q.word);
+            const input = document.getElementById('word-input');
+            if (input) input.disabled = true;
+            const done = document.getElementById('word-done');
+            if (done) done.disabled = true;
+            const tip = document.getElementById('word-tip');
+            tip.innerHTML = '💡 ' + q.tip;
+            tip.classList.remove('hidden');
+            if (!correct) speakWord();
         }
 
         // Bei Textaufgaben die passende Rechnung zeigen, beim Teilen das Bild aufteilen
@@ -2744,7 +3330,7 @@
         updateUI();
 
         // Bei Textaufgaben etwas länger warten, damit man Bild & Rechnung anschauen kann
-        const delay = q.story ? (correct ? 2500 : 3500) : q.clock ? (correct ? 2000 : 3200) : (correct ? 1800 : 2300);
+        const delay = q.word ? (correct ? 2400 : 4500) : q.story ? (correct ? 2500 : 3500) : q.clock ? (correct ? 2000 : 3200) : (correct ? 1800 : 2300);
         setTimeout(() => {
             if (checkGameOver()) {
                 showEndScreen();
@@ -2811,6 +3397,11 @@
         const lvl = game.level;
         if (lvl === 'custom') {
             return { msg: `🎯 Training geschafft! (${tablesText(game.tables)})`, unlocked: false };
+        }
+        if (game.kind === 'words') {
+            progress[pid] = progress[pid] || {};
+            progress[pid].w = (progress[pid].w || 0) + 1;
+            return { msg: `⭐ Lernwörter geschafft! (${progress[pid].w}×)` + giveSticker(pid), unlocked: false };
         }
         if (game.kind === 'clock') {
             progress[pid] = progress[pid] || {};
