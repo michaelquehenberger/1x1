@@ -4123,8 +4123,9 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         again: false,
 
         async req(path, { method = 'GET', body, auth = false, headers = {} } = {}) {
+            // apikey = öffentlicher Projektschlüssel (anon oder publishable); Authorization nur mit Anmeldung
             const h = { apikey: CLOUD_KEY, 'Content-Type': 'application/json', ...headers };
-            h.Authorization = 'Bearer ' + (auth ? this.session.access_token : CLOUD_KEY);
+            if (auth) h.Authorization = 'Bearer ' + this.session.access_token;
             let res;
             try {
                 res = await fetch(CLOUD_URL.replace(/\/$/, '') + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });

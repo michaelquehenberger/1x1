@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Familienkonto einrichten – 1x1 Champions Arena</title>
+<style>
+    @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, "DejaVu Sans", sans-serif;
+        color: #000; font-size: 10.5pt; line-height: 1.5; margin: 0;
+        font-feature-settings: "calt" 0, "liga" 0;
+    }
+    .step.long { page-break-inside: auto; }
+    pre, table { page-break-inside: avoid; }
+    h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 4pt 0; font-weight: 700; }
+    .lead { color: rgba(60,60,67,0.75); font-size: 11.5pt; margin: 0 0 14pt 0; }
+    h2 { font-size: 14pt; margin: 18pt 0 6pt 0; font-weight: 700; page-break-after: avoid; }
+    h3 { font-size: 11.5pt; margin: 0 0 4pt 0; font-weight: 700; }
+    p { margin: 0 0 6pt 0; }
+    .card { background: #f2f2f7; border-radius: 12px; padding: 10pt 12pt; margin: 0 0 8pt 0; page-break-inside: avoid; }
+    .step { display: flex; gap: 10pt; background: #f2f2f7; border-radius: 12px; padding: 10pt 12pt; margin: 0 0 8pt 0; page-break-inside: avoid; }
+    .num { flex: 0 0 22pt; height: 22pt; border-radius: 50%; background: #007aff; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11pt; }
+    .step-body { flex: 1; }
+    .do, .why { margin-top: 4pt; }
+    .label { display: inline-block; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.5pt; text-transform: uppercase; border-radius: 6px; padding: 1pt 6pt; margin-right: 4pt; }
+    .label.do-l { background: #007aff; color: #fff; }
+    .label.why-l { background: #e5e5ea; color: #000; }
+    .path { font-weight: 600; }
+    code, pre { font-family: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: 9pt; }
+    pre { background: #fff; border: 1px solid #d1d1d6; border-radius: 10px; padding: 8pt 10pt; white-space: pre-wrap; margin: 6pt 0; }
+    .warn { background: #fff4e5; border-left: 0; }
+    .ok { background: #e8f8ec; }
+    .key { background: #fff; border: 1px solid #d1d1d6; border-radius: 6px; padding: 0 4pt; font-family: ui-monospace, Menlo, monospace; font-size: 9pt; }
+    table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt 0; font-size: 10pt; }
+    th, td { text-align: left; padding: 5pt 6pt; border-bottom: 1px solid #d1d1d6; vertical-align: top; }
+    th { font-size: 9pt; color: rgba(60,60,67,0.75); font-weight: 600; }
+    .grid2 { display: flex; gap: 8pt; }
+    .grid2 > div { flex: 1; }
+    ul { margin: 2pt 0 6pt 0; padding-left: 16pt; }
+    li { margin: 1pt 0; }
+    .check li { list-style: none; margin-left: -14pt; }
+    .check li::before { content: "☐  "; }
+    .small { font-size: 9pt; color: rgba(60,60,67,0.75); }
+    .pb { page-break-before: always; }
+    .footer { margin-top: 14pt; font-size: 8.5pt; color: rgba(60,60,67,0.6); }
+</style>
+</head>
+<body>
+
+<h1>☁️ Familienkonto einrichten</h1>
+<p class="lead">Damit die Sterne, Sticker und Lernfortschritte von Ilian, Johan und Helena auf allen Geräten gleich sind – Schritt für Schritt erklärt: was du tust und warum.</p>
+
+<div class="card">
+    <h3>Worum geht es?</h3>
+    <p>Das Spiel ist eine einfache Webseite ohne eigenen Server. Bisher speichert jedes Gerät seinen eigenen Stand. Für einen gemeinsamen Stand braucht es einen kleinen Online-Speicher. Dafür verwenden wir <b>Supabase</b>: ein Dienst, der eine Datenbank mit Anmeldung bereitstellt – kostenlos in der Größe, die wir brauchen, mit Server-Standort in <b>Frankfurt</b> (EU, wichtig für den Datenschutz bei Kinderdaten).</p>
+    <div class="grid2">
+        <div><b>Wird online gespeichert</b><ul><li>Sterne, Sticker, Stufen</li><li>Lern-Statistik und Übungslisten</li><li>Einstellungen und eigene Lernwörter</li><li>Vornamen der Kinder</li></ul></div>
+        <div><b>Bleibt nur auf dem Gerät</b><ul><li>Fotos der Kinder</li><li>sonst nichts – keine Nachnamen, keine Adressen</li></ul></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Was du brauchst</h3>
+    <ul>
+        <li>ca. <b>10 Minuten</b> und am besten einen <b>Computer</b> (geht auch am iPad, ist aber fummeliger)</li>
+        <li>eine E-Mail-Adresse für das Supabase-Konto (das ist <i>dein</i> Verwaltungszugang)</li>
+        <li>eine E-Mail-Adresse und ein Passwort für das <b>Familienkonto</b> (damit melden sich die Geräte im Spiel an – kann dieselbe E-Mail sein)</li>
+    </ul>
+    <p class="small">Supabase verändert seine Oberfläche gelegentlich. Wenn ein Menüpunkt etwas anders heißt, ist er meist ganz in der Nähe – die Begriffe in <b>fett</b> helfen beim Suchen.</p>
+</div>
+
+<h2>Die Schritte</h2>
+
+<div class="step"><div class="num">1</div><div class="step-body">
+    <h3>Supabase-Konto anlegen</h3>
+    <div class="do"><span class="label do-l">Tun</span> Auf <b>supabase.com</b> auf <b>Start your project</b> tippen und ein Konto anlegen (E-Mail + Passwort oder mit GitHub anmelden). E-Mail bestätigen.</div>
+    <div class="why"><span class="label why-l">Warum</span> Das ist dein persönlicher Verwaltungszugang. Damit siehst und verwaltest du später die Datenbank. Die Kinder bekommen diesen Zugang nie.</div>
+</div></div>
+
+<div class="step"><div class="num">2</div><div class="step-body">
+    <h3>Neues Projekt anlegen</h3>
+    <div class="do"><span class="label do-l">Tun</span> <b>New project</b> → Name z.B. <span class="key">1x1-arena</span> → <b>Database Password</b>: ein beliebiges starkes Passwort (z.B. mit „Generate a password“) → <b>Region: Central EU (Frankfurt)</b> → <b>Create new project</b>. 1–2 Minuten warten, bis das Projekt bereit ist.</div>
+    <div class="why"><span class="label why-l">Warum</span> Ein Projekt ist ein eigener, abgeschlossener Speicherbereich nur für das Spiel. Das Datenbank-Passwort brauchst du später nicht – es schützt den direkten Datenbankzugang. Frankfurt, damit die Daten in der EU liegen (DSGVO).</div>
+</div></div>
+
+<div class="step long"><div class="num">3</div><div class="step-body">
+    <h3>Tabelle und Zugriffsregeln anlegen</h3>
+    <div class="do"><span class="label do-l">Tun</span> Links im Menü <b>SQL Editor</b> → <b>New query</b> → den folgenden Text genau so einfügen → <b>Run</b>. Unten sollte „Success. No rows returned“ erscheinen.</div>
+<pre>create table public.family_data (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.family_data enable row level security;
+
+create policy "Familie liest eigene Daten" on public.family_data
+  for select to authenticated using (auth.uid() = user_id);
+create policy "Familie legt eigene Daten an" on public.family_data
+  for insert to authenticated with check (auth.uid() = user_id);
+create policy "Familie ändert eigene Daten" on public.family_data
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update on public.family_data to authenticated;</pre>
+    <div class="why"><span class="label why-l">Warum</span> Das legt <b>eine Tabelle</b> an, in der der ganze Spielstand eurer Familie als eine Zeile gespeichert wird. Die drei <b>Regeln (Policies)</b> sind der eigentliche Schutz: Ein angemeldetes Konto darf <b>nur seine eigene Zeile</b> lesen, anlegen und ändern – sonst nichts. Wer nicht angemeldet ist, darf gar nichts. Die letzte Zeile erlaubt angemeldeten Konten grundsätzlich den Zugriff auf diese Tabelle (die Regeln grenzen es dann auf die eigene Zeile ein).</div>
+    <table>
+        <tr><th>Zeile im SQL</th><th>Bedeutung</th></tr>
+        <tr><td><code>user_id … references auth.users</code></td><td>Jede Zeile gehört genau einem Konto. Wird das Konto gelöscht, verschwinden auch dessen Daten.</td></tr>
+        <tr><td><code>data jsonb</code></td><td>Der Spielstand (Sterne, Statistik …) als ein Datenpaket.</td></tr>
+        <tr><td><code>enable row level security</code></td><td>Schaltet die Zugriffsregeln ein. Ohne diese Zeile wäre die Tabelle für alle offen.</td></tr>
+        <tr><td><code>auth.uid() = user_id</code></td><td>„Nur wenn die angemeldete Person die Besitzerin dieser Zeile ist.“</td></tr>
+    </table>
+</div></div>
+
+<div class="step"><div class="num">4</div><div class="step-body">
+    <h3>Familienkonto anlegen</h3>
+    <div class="do"><span class="label do-l">Tun</span> Links <b>Authentication</b> → <b>Users</b> → <b>Add user</b> → <b>Create new user</b> → E-Mail und ein Passwort für das Familienkonto eintragen → <b>Auto Confirm User</b> anhaken → <b>Create user</b>.</div>
+    <div class="why"><span class="label why-l">Warum</span> Mit dieser E-Mail und diesem Passwort meldet ihr euch später <b>auf jedem Gerät</b> im Spiel an. „Auto Confirm“ spart die Bestätigungs-Mail. Die Kinder sind darin Spielerprofile – sie brauchen kein eigenes Konto. Merk dir das Passwort gut (Passwort-Manager).</div>
+</div></div>
+
+<div class="step"><div class="num">5</div><div class="step-body">
+    <h3>Neue Anmeldungen sperren</h3>
+    <div class="do"><span class="label do-l">Tun</span> <b>Authentication</b> → <b>Sign In / Providers</b> (je nach Version auch unter <b>Settings</b>) → Bereich „User Signups“ → <b>Allow new users to sign up</b> <b>ausschalten</b> → <b>Save</b>.</div>
+    <div class="why"><span class="label why-l">Warum</span> Das Spiel ist öffentlich im Internet. Ohne diese Sperre könnte sich theoretisch jemand Fremder ein eigenes Konto anlegen und euren Speicher (für seine eigenen Daten) mitbenutzen. Eure Daten könnte er wegen Schritt 3 zwar nicht sehen – mit der Sperre gibt es aber nur noch euer Familienkonto.</div>
+</div></div>
+
+<div class="step"><div class="num">6</div><div class="step-body">
+    <h3>Die zwei Werte kopieren</h3>
+    <div class="do"><span class="label do-l">Tun</span> Unten links <b>Project Settings</b> (Zahnrad) → <b>Data API</b> bzw. <b>API</b>: die <b>Project URL</b> kopieren (sieht aus wie <span class="key">https://abcdefgh.supabase.co</span>). Dann <b>API Keys</b>: den <b>publishable key</b> (beginnt mit <span class="key">sb_publishable_</span>) <i>oder</i> – falls nur dieser angezeigt wird – den <b>anon public</b> key (lange Zeichenkette, beginnt mit <span class="key">eyJ</span>) kopieren.</div>
+    <div class="why"><span class="label why-l">Warum</span> Mit diesen beiden Werten weiß das Spiel, <b>wo</b> euer Speicher liegt (URL) und darf sich dort <b>melden</b> (öffentlicher Schlüssel). Dieser Schlüssel ist ausdrücklich dafür gedacht, im Spiel öffentlich zu stehen – er allein erlaubt keinen Zugriff auf eure Daten. Den Zugriff gibt erst die Anmeldung mit dem Familienkonto, und auch dann nur auf die eigene Zeile.</div>
+</div></div>
+
+<div class="card warn">
+    <h3>⚠️ Diese Dinge niemals weitergeben</h3>
+    <ul>
+        <li>den <b>secret key</b> bzw. <b>service_role</b> key – der umgeht alle Schutzregeln</li>
+        <li>das <b>Datenbank-Passwort</b> aus Schritt 2</li>
+        <li>das <b>Passwort des Familienkontos</b> aus Schritt 4 (das tippst du nur am Gerät ein)</li>
+    </ul>
+</div>
+
+<div class="step"><div class="num">7</div><div class="step-body">
+    <h3>Die zwei Werte an Claude schicken</h3>
+    <div class="do"><span class="label do-l">Tun</span> Die <b>Project URL</b> und den <b>publishable/anon key</b> im Chat schicken.</div>
+    <div class="why"><span class="label why-l">Warum</span> Ich trage sie im Spiel ein (<code>CLOUD_URL</code> und <code>CLOUD_KEY</code> in <code>index.html</code>), teste die Verbindung gegen euer echtes Projekt und erstelle einen Pull Request. Sobald du ihn übernimmst, erscheint im Spiel das Familienkonto.</div>
+</div></div>
+
+<div class="step"><div class="num">8</div><div class="step-body">
+    <h3>Auf jedem Gerät einmal anmelden</h3>
+    <div class="do"><span class="label do-l">Tun</span> Spiel öffnen → ganz unten <b>⚙️ Eltern-Bereich</b> → <b>☁️ Familienkonto</b> → E-Mail und Passwort aus Schritt 4 → <b>Anmelden</b>. Auf jedem iPad/Handy wiederholen.</div>
+    <div class="why"><span class="label why-l">Warum</span> Die Anmeldung bleibt auf dem Gerät gespeichert. Ab dann gleicht das Spiel automatisch ab: nach jedem Spiel, beim Öffnen der App und sobald wieder Internet da ist. Unter dem ANPFIFF-Knopf steht dann „☁️ Im Familienkonto gespeichert · Uhrzeit“. Was ein Gerät vorher schon an Sternen hatte, wird beim ersten Anmelden dazugezählt – nichts geht verloren.</div>
+</div></div>
+
+<h2>Gut zu wissen</h2>
+<table>
+    <tr><th style="width:34%">Frage</th><th>Antwort</th></tr>
+    <tr><td><b>Was kostet das?</b></td><td>Nichts. Der kostenlose Tarif reicht bei weitem (ein paar Kilobyte pro Familie).</td></tr>
+    <tr><td><b>Ohne Internet spielen?</b></td><td>Geht wie bisher. Abgeglichen wird, sobald wieder Internet da ist. Haben zwei Geräte offline gespielt, werden die Stände zusammengeführt – der höhere Stand zählt.</td></tr>
+    <tr><td><b>Projekt „paused“?</b></td><td>Supabase pausiert kostenlose Projekte nach etwa einer Woche ganz ohne Nutzung (z.B. Ferien). Auf supabase.com einloggen → Projekt → <b>Restore</b>. Daten bleiben erhalten; in der Zwischenzeit spielen die Kinder lokal weiter.</td></tr>
+    <tr><td><b>Passwort vergessen?</b></td><td>supabase.com → Projekt → <b>Authentication → Users</b> → beim Familienkonto die drei Punkte → neues Passwort setzen. Danach auf den Geräten neu anmelden.</td></tr>
+    <tr><td><b>„E-Mail oder Passwort stimmt nicht“</b></td><td>Groß-/Kleinschreibung prüfen; in Schritt 4 „Auto Confirm User“ angehakt? Sonst beim Benutzer „Confirm email“ wählen.</td></tr>
+    <tr><td><b>Alles löschen?</b></td><td>Im Spiel: Eltern-Bereich → <b>Fortschritt zurücksetzen</b> (gilt für alle angemeldeten Geräte). Ganz weg: in Supabase das Familienkonto unter Users löschen oder das Projekt löschen (Project Settings → General → Delete project).</td></tr>
+    <tr><td><b>Gerät verloren/weitergegeben?</b></td><td>Passwort des Familienkontos ändern (siehe oben). Das alte Gerät kann dann nicht mehr abgleichen.</td></tr>
+</table>
+
+<div class="card ok">
+    <h3>✅ Checkliste</h3>
+    <ul class="check">
+        <li>Supabase-Konto angelegt</li>
+        <li>Projekt „1x1-arena“ in <b>Frankfurt</b> erstellt</li>
+        <li>SQL ausgeführt → „Success“</li>
+        <li>Familienkonto unter Users angelegt, <b>Auto Confirm</b> angehakt</li>
+        <li><b>Allow new users to sign up</b> ausgeschaltet</li>
+        <li>Project URL + publishable/anon key an Claude geschickt (keinen secret/service_role key!)</li>
+        <li>Pull Request übernommen, auf jedem Gerät im Eltern-Bereich angemeldet</li>
+    </ul>
+</div>
+
+<p class="footer">1x1 Champions Arena · Anleitung Familienkonto · Stand Dezember 2026</p>
+</body>
+</html>
