@@ -152,6 +152,8 @@ Unter dem ANPFIFF-Knopf zeigt ein kleiner Hinweis, ob gespeichert wurde („☁�
 
 #### Familienkonto einrichten (einmalig, ca. 10 Minuten)
 
+Ausführliche Anleitung mit Erklärungen zum Ausdrucken: [`docs/Familienkonto-Anleitung.pdf`](docs/Familienkonto-Anleitung.pdf)
+
 Gespeichert wird bei [Supabase](https://supabase.com) (kostenloser Tarif, Server in Frankfurt).
 
 1. Auf https://supabase.com mit „Start your project“ ein kostenloses Konto anlegen.
@@ -173,6 +175,8 @@ Gespeichert wird bei [Supabase](https://supabase.com) (kostenloser Tarif, Server
      for insert to authenticated with check (auth.uid() = user_id);
    create policy "Familie ändert eigene Daten" on public.family_data
      for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+   grant select, insert, update on public.family_data to authenticated;
    ```
 
 4. Links **Authentication** → **Users** → **Add user** → **Create new user**: E-Mail und ein Passwort fürs Familienkonto eintragen, **„Auto Confirm User“ anhaken** → **Create user**.
