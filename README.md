@@ -144,9 +144,48 @@ Im Eltern-Bereich gibt es **🔊 Vorlesen testen** – der Knopf zeigt, ob das G
 
 Bleibt das Vorlesen stumm, zeigt das Hördiktat das Wort kurz an, damit die Übung trotzdem klappt, und „Gemischt“ lässt das Hördiktat weg.
 
+### ☁️ Familienkonto (Fortschritt auf allen Geräten)
+
+Mit dem Familienkonto bleiben Sterne, Sticker, Lern-Statistik, Übungslisten, Einstellungen und eigene Lernwörter auf allen Geräten gleich. Angemeldet wird **einmal pro Gerät** im Eltern-Bereich (☁️ Familienkonto); danach wird nach jedem Spiel, beim Öffnen der App und sobald wieder Internet da ist automatisch abgeglichen. Offline weiterspielen geht immer – Stände von mehreren Geräten werden zusammengeführt (Sterne und Sticker: der höhere Stand zählt). **Fotos bleiben nur auf dem jeweiligen Gerät.** „Fortschritt zurücksetzen“ gilt bei angemeldeten Geräten für alle Geräte.
+
+Unter dem ANPFIFF-Knopf zeigt ein kleiner Hinweis, ob gespeichert wurde („☁️ Im Familienkonto gespeichert · 14:32“).
+
+#### Familienkonto einrichten (einmalig, ca. 10 Minuten)
+
+Gespeichert wird bei [Supabase](https://supabase.com) (kostenloser Tarif, Server in Frankfurt).
+
+1. Auf https://supabase.com mit „Start your project“ ein kostenloses Konto anlegen.
+2. **New project**: Name z.B. `1x1-arena`, ein Datenbank-Passwort vergeben (wird später nicht gebraucht), **Region: Central EU (Frankfurt)**. Ein bis zwei Minuten warten.
+3. Links **SQL Editor** → **New query** → den folgenden Text einfügen → **Run**:
+
+   ```sql
+   create table public.family_data (
+     user_id uuid primary key references auth.users (id) on delete cascade,
+     data jsonb not null default '{}'::jsonb,
+     updated_at timestamptz not null default now()
+   );
+
+   alter table public.family_data enable row level security;
+
+   create policy "Familie liest eigene Daten" on public.family_data
+     for select to authenticated using (auth.uid() = user_id);
+   create policy "Familie legt eigene Daten an" on public.family_data
+     for insert to authenticated with check (auth.uid() = user_id);
+   create policy "Familie ändert eigene Daten" on public.family_data
+     for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+   ```
+
+4. Links **Authentication** → **Users** → **Add user** → **Create new user**: E-Mail und ein Passwort fürs Familienkonto eintragen, **„Auto Confirm User“ anhaken** → **Create user**.
+5. **Authentication** → **Sign In / Providers** (bzw. Settings) → **„Allow new users to sign up“ ausschalten**. So kann sich niemand sonst ein Konto anlegen.
+6. **Project Settings** → **API** (bzw. **Data API** / **API Keys**): die **Project URL** (`https://….supabase.co`) und den **anon / publishable key** kopieren. **Nicht** den `service_role`/secret key!
+7. Die beiden Werte in [`index.html`](index.html) bei `CLOUD_URL` und `CLOUD_KEY` eintragen (oder an Claude schicken). Der anon-Schlüssel darf öffentlich sein – die Regeln aus Schritt 3 erlauben jedem Konto nur seine eigenen Daten.
+8. Am iPad: Spiel öffnen → Eltern-Bereich → ☁️ Familienkonto → mit E-Mail und Passwort aus Schritt 4 anmelden. Auf jedem weiteren Gerät genauso.
+
+Hinweis: Supabase pausiert kostenlose Projekte nach etwa einer Woche ganz ohne Nutzung. Dann einfach auf supabase.com einloggen und das Projekt mit „Restore“ wieder aufwecken – die Daten bleiben erhalten.
+
 ### 💾 Was wird gespeichert?
 
-Sterne, Sticker, Lern-Statistik, Fotos und die letzte Auswahl werden **nur im Browser auf diesem Gerät** gespeichert. Die Fotos werden **nicht** hochgeladen und landen nicht auf GitHub. Auf einem anderen Gerät (oder in einem privaten Browserfenster) beginnt man wieder bei null.
+Sterne, Sticker, Lern-Statistik, Fotos und die letzte Auswahl werden im Browser auf dem Gerät gespeichert – mit dem [Familienkonto](#️-familienkonto-fortschritt-auf-allen-geräten) zusätzlich online (außer Fotos). Die Fotos werden **nicht** hochgeladen und landen nicht auf GitHub. Ohne Familienkonto beginnt man auf einem anderen Gerät (oder in einem privaten Browserfenster) wieder bei null.
 
 ### ⚙️ Eltern-Bereich
 

@@ -1259,6 +1259,43 @@
             vertical-align: baseline;
         }
 
+        .cloud-box {
+            background: var(--inner);
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            margin-top: 12px;
+            color: var(--label);
+        }
+
+        .cloud-title { font-weight: 700; font-size: 17px; }
+        .cloud-box .parent-buttons button { background: var(--card); min-height: 44px; padding: 8px 18px; }
+        .cloud-box #cloud-login-btn { background: var(--blue); color: #ffffff; font-size: 19px; font-weight: 700; }
+
+        .cloud-input {
+            display: block;
+            width: 100%;
+            min-height: 44px;
+            margin-top: 8px;
+            padding: 10px 12px;
+            font-size: 17px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--raised);
+            color: var(--label);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .cloud-hint {
+            display: inline-block;
+            margin-top: 10px;
+            background: transparent;
+            color: var(--label-2);
+            font-size: 13px;
+            font-weight: 400;
+            padding: 4px 10px;
+        }
+
         .word-editor { margin-top: 16px; }
         .word-editor summary { cursor: pointer; text-align: center; color: var(--blue-accessible); font-weight: 600; }
 
@@ -1463,9 +1500,27 @@
 
         <button class="start-btn" onclick="startGame()">ANPFIFF! 🏟️</button>
         <div class="setup-error" id="setup-error"></div>
+        <button class="cloud-hint hidden" id="cloud-hint" type="button" onclick="openCloudBox()"></button>
 
         <details class="parents" id="parents">
             <summary>⚙️ Eltern-Bereich</summary>
+            <div class="cloud-box hidden" id="cloud-box">
+                <div class="cloud-title">☁️ Familienkonto</div>
+                <div id="cloud-login">
+                    <p class="rule-hint" style="margin: 4px 0 10px 0;">Mit dem Familienkonto bleiben Sterne, Sticker, Statistik und Einstellungen auf allen Geräten gleich. Einmal pro Gerät anmelden. Fotos bleiben nur auf dem jeweiligen Gerät.</p>
+                    <input class="cloud-input" id="cloud-email" type="email" placeholder="E-Mail" autocomplete="username" autocapitalize="off" spellcheck="false">
+                    <input class="cloud-input" id="cloud-pass" type="password" placeholder="Passwort" autocomplete="current-password">
+                    <div class="parent-buttons"><button type="button" id="cloud-login-btn" onclick="cloudLogin()">Anmelden</button></div>
+                </div>
+                <div id="cloud-account" class="hidden">
+                    <div id="cloud-who" style="margin-top: 4px;"></div>
+                    <div class="parent-buttons">
+                        <button type="button" onclick="Cloud.sync(true)">🔄 Jetzt abgleichen</button>
+                        <button type="button" onclick="cloudLogout()">Abmelden</button>
+                    </div>
+                </div>
+                <div class="rule-hint" id="cloud-msg" style="text-align: center; margin-top: 8px;"></div>
+            </div>
             <div class="parent-stats" id="parent-stats"></div>
             <div class="parent-buttons">
                 <button type="button" onclick="unlockAll()">🔓 Alle Stufen freischalten</button>
@@ -1707,7 +1762,10 @@
     const photos = {};
     PLAYERS.forEach(p => { const ph = load('arena-photo-' + p.id, null); if (ph) photos[p.id] = ph; });
 
-    const saveSettings = () => save('arena-settings', settings);
+    // Familienkonto (wird weiter unten eingerichtet); Änderungen melden, damit sie hochgeladen werden
+    let Cloud = null;
+    function cloudChanged() { if (Cloud) Cloud.schedule(); }
+    const saveSettings = () => { save('arena-settings', settings); save('arena-settings-at', Date.now()); cloudChanged(); };
     const P = id => PLAYERS.find(p => p.id === id);
     const selectedPlayers = () => PLAYERS.filter(p => settings.selected.includes(p.id));
     const wins = (pid, lvl) => (progress[pid] && progress[pid][lvl]) || 0;
@@ -2281,15 +2339,18 @@
             [1, 2].forEach(l => { progress[p.id][l] = Math.max(wins(p.id, l), WINS_TO_UNLOCK); });
         });
         save('arena-progress', progress);
+        cloudChanged();
         renderSetup();
     }
 
     function resetProgress() {
-        if (!confirm('Wirklich alle Sterne, Sticker und die Lern-Statistik von allen Kindern löschen?')) return;
+        if (!confirm('Wirklich alle Sterne, Sticker und die Lern-Statistik von allen Kindern löschen?' + (Cloud && Cloud.session ? ' Das gilt dann auch für alle anderen Geräte im Familienkonto.' : ''))) return;
         progress = {};
         stats = {};
         save('arena-progress', progress);
         save('arena-stats', stats);
+        // Neue "Epoche": beim Abgleich gewinnt der zurückgesetzte Stand, statt alte Sterne zurückzuholen
+        save('arena-epoch', Date.now());
         settings.level = 1;
         saveSettings();
         renderSetup();
@@ -3146,6 +3207,7 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         wordText = text;
         wordLists = parsed;
         save('arena-words', text);
+        save('arena-words-at', Date.now());
         msg.innerText = `✅ Gespeichert: ${parsed.map(l => `${l.name} (${l.words.length})`).join(', ')}`;
         renderSetup();
     }
@@ -3153,6 +3215,8 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
     function resetWordText() {
         if (!confirm('Die eigenen Änderungen verwerfen und die mitgelieferten Listen verwenden?')) return;
         try { localStorage.removeItem('arena-words'); } catch (e) {}
+        save('arena-words-at', Date.now());
+        cloudChanged();
         wordText = DEFAULT_WORD_TEXT;
         wordLists = parseWordText(wordText);
         document.getElementById('word-editor-msg').innerText = '↩︎ Mitgelieferte Listen wiederhergestellt.';
@@ -4002,12 +4066,14 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
 
         Sound.whistle();
         if (anyStar) setTimeout(() => Sound.fanfare(), 900);
+        cloudChanged();
         cheer(anyUnlock ? 4000 : 2500);
         confetti(anyUnlock ? 60 : 35);
     }
 
     function resetToMenu() {
         stopTimer();
+        questionId++; // angekündigtes Vorlesen der letzten Aufgabe verwerfen
         document.body.classList.remove('clock-game');
         Speech.stop();
         document.getElementById('end-screen').classList.add('hidden');
@@ -4016,7 +4082,264 @@ vergessen, Ferien, fernsehen, geben, fahren, schauen`;
         renderSetup();
     }
 
+    // ================= Familienkonto (Supabase) =================
+    // Projekt-Adresse und öffentlicher Schlüssel aus Supabase → Project Settings → API.
+    // Der öffentliche Schlüssel ("anon"/"publishable") darf im Code stehen: Die Zugriffsregeln in der
+    // Datenbank erlauben jedem Konto nur seine eigenen Daten (siehe README → Familienkonto einrichten).
+    const CLOUD_URL = '';
+    const CLOUD_KEY = '';
+
+    Cloud = {
+        enabled: !!(CLOUD_URL && CLOUD_KEY),
+        session: load('arena-cloud-session', null),
+        lastSync: load('arena-cloud-last', null),
+        state: 'idle',        // idle | syncing | ok | offline | error
+        message: '',
+        timer: null,
+        busy: false,
+        again: false,
+
+        async req(path, { method = 'GET', body, auth = false, headers = {} } = {}) {
+            const h = { apikey: CLOUD_KEY, 'Content-Type': 'application/json', ...headers };
+            h.Authorization = 'Bearer ' + (auth ? this.session.access_token : CLOUD_KEY);
+            let res;
+            try {
+                res = await fetch(CLOUD_URL.replace(/\/$/, '') + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+            } catch (e) {
+                const err = new Error('offline'); err.offline = true; throw err;
+            }
+            const text = await res.text();
+            let data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) {}
+            if (!res.ok) {
+                const err = new Error((data && (data.error_description || data.msg || data.message || data.error)) || ('Fehler ' + res.status));
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        },
+
+        setSession(r) {
+            this.session = {
+                access_token: r.access_token,
+                refresh_token: r.refresh_token,
+                expires_at: Date.now() + ((r.expires_in || 3600) - 120) * 1000,
+                user_id: r.user ? r.user.id : (this.session && this.session.user_id),
+                email: r.user ? r.user.email : (this.session && this.session.email)
+            };
+            save('arena-cloud-session', this.session);
+        },
+
+        async ensureToken() {
+            if (!this.session) throw new Error('nicht angemeldet');
+            if (Date.now() < this.session.expires_at) return;
+            try {
+                const r = await this.req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: this.session.refresh_token } });
+                this.setSession(r);
+            } catch (e) {
+                if (!e.offline && (e.status === 400 || e.status === 401)) { this.dropSession('Bitte im Eltern-Bereich neu anmelden.'); }
+                throw e;
+            }
+        },
+
+        dropSession(msg) {
+            this.session = null;
+            try { localStorage.removeItem('arena-cloud-session'); } catch (e) {}
+            this.state = 'error';
+            this.message = msg || '';
+            renderCloud();
+        },
+
+        async login(email, password) {
+            const r = await this.req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+            this.setSession(r);
+        },
+
+        // Kommt eine Änderung, kurz warten und dann hochladen
+        schedule() {
+            if (!this.enabled || !this.session) return;
+            save('arena-cloud-dirty', true);
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.sync(), 1500);
+        },
+
+        async sync(manual) {
+            if (!this.enabled || !this.session) return;
+            if (this.busy) { this.again = true; return; }
+            this.busy = true;
+            this.state = 'syncing';
+            renderCloud();
+            try {
+                await this.syncOnce().catch(async e => {
+                    // Anmeldung am Server abgelaufen → einmal erneuern und nochmal versuchen
+                    if (e.status === 401 && this.session) { this.session.expires_at = 0; return this.syncOnce(); }
+                    throw e;
+                });
+                save('arena-cloud-dirty', false);
+                this.lastSync = Date.now();
+                save('arena-cloud-last', this.lastSync);
+                this.state = 'ok';
+                this.message = manual ? '✅ Abgeglichen.' : '';
+            } catch (e) {
+                if (e.offline) { this.state = 'offline'; this.message = 'Kein Internet – wird später abgeglichen.'; }
+                else if (this.session) { this.state = 'error'; this.message = '⚠️ ' + e.message; }
+            }
+            this.busy = false;
+            renderCloud();
+            if (this.again) { this.again = false; this.sync(); }
+        },
+
+        async syncOnce() {
+                await this.ensureToken();
+                const uid = this.session.user_id;
+                const rows = await this.req(`/rest/v1/family_data?user_id=eq.${encodeURIComponent(uid)}&select=data`, { auth: true });
+                const remote = rows && rows[0] ? rows[0].data : null;
+                const local = localCloudData();
+                // Erste Anmeldung auf diesem Gerät: lokale Sterne immer dazuzählen, nie verwerfen
+                if (!this.lastSync && remote) local.epoch = remote.epoch || 0;
+                const merged = mergeCloudData(local, remote);
+                applyCloudData(merged);
+                await this.req('/rest/v1/family_data?on_conflict=user_id', {
+                    method: 'POST', auth: true,
+                    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+                    body: { user_id: uid, data: merged, updated_at: new Date().toISOString() }
+                });
+        }
+    };
+
+    // Alles, was zwischen den Geräten geteilt wird (keine Fotos)
+    function localCloudData() {
+        return {
+            v: 1,
+            epoch: load('arena-epoch', 0),
+            progress, stats,
+            settings, settingsAt: load('arena-settings-at', 0),
+            words: load('arena-words', null), wordsAt: load('arena-words-at', 0)
+        };
+    }
+
+    // Zwei Stände zusammenführen: Zähler nehmen den höheren Wert, damit nichts verloren geht
+    function mergeCloudData(a, b) {
+        if (!b || typeof b !== 'object') return a;
+        const maxObj = (x, y) => {
+            const out = {};
+            [x || {}, y || {}].forEach(o => Object.keys(o).forEach(k => {
+                const v = o[k];
+                if (typeof v === 'number') out[k] = Math.max(out[k] || 0, v);
+                else if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = maxObj(out[k], v);
+                else if (out[k] === undefined) out[k] = v;
+            }));
+            return out;
+        };
+        const ea = a.epoch || 0, eb = b.epoch || 0;
+        let progressM, statsM;
+        if (ea === eb) { progressM = maxObj(a.progress, b.progress); statsM = maxObj(a.stats, b.stats); }
+        else { const n = ea > eb ? a : b; progressM = n.progress || {}; statsM = n.stats || {}; }
+        const settingsNewer = (b.settingsAt || 0) > (a.settingsAt || 0);
+        const wordsNewer = (b.wordsAt || 0) > (a.wordsAt || 0);
+        return {
+            v: 1,
+            epoch: Math.max(ea, eb),
+            progress: progressM,
+            stats: statsM,
+            settings: settingsNewer ? b.settings : a.settings,
+            settingsAt: Math.max(a.settingsAt || 0, b.settingsAt || 0),
+            words: wordsNewer ? b.words : a.words,
+            wordsAt: Math.max(a.wordsAt || 0, b.wordsAt || 0)
+        };
+    }
+
+    function applyCloudData(d) {
+        const isObj2 = v => v && typeof v === 'object' && !Array.isArray(v);
+        if (isObj2(d.progress)) { progress = d.progress; save('arena-progress', progress); }
+        if (isObj2(d.stats)) { stats = d.stats; save('arena-stats', stats); }
+        save('arena-epoch', d.epoch || 0);
+        if (isObj2(d.settings)) {
+            // nur bekannte Einstellungen übernehmen
+            Object.keys(settings).forEach(k => { if (d.settings[k] !== undefined) settings[k] = d.settings[k]; });
+            save('arena-settings', settings);
+            save('arena-settings-at', d.settingsAt || 0);
+        }
+        if (typeof d.words === 'string' && d.words.trim()) {
+            if (d.words !== load('arena-words', null)) {
+                save('arena-words', d.words);
+                wordText = d.words;
+                wordLists = parseWordText(wordText);
+            }
+        } else if (load('arena-words', null)) {
+            try { localStorage.removeItem('arena-words'); } catch (e) {}
+            wordText = DEFAULT_WORD_TEXT;
+            wordLists = parseWordText(wordText);
+        }
+        save('arena-words-at', d.wordsAt || 0);
+        // Startbildschirm neu zeichnen, aber nie mitten im Spiel
+        if (document.getElementById('game-screen').classList.contains('hidden')) renderSetup();
+    }
+
+    function renderCloud() {
+        const box = document.getElementById('cloud-box');
+        const hint = document.getElementById('cloud-hint');
+        box.classList.toggle('hidden', !Cloud.enabled);
+        hint.classList.toggle('hidden', !Cloud.enabled);
+        if (!Cloud.enabled) return;
+        const logged = !!Cloud.session;
+        document.getElementById('cloud-login').classList.toggle('hidden', logged);
+        document.getElementById('cloud-account').classList.toggle('hidden', !logged);
+        const time = Cloud.lastSync ? new Date(Cloud.lastSync).toLocaleString('de-AT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+        if (logged) document.getElementById('cloud-who').innerHTML = `Angemeldet als <b>${escapeHtml(Cloud.session.email || '')}</b><br><span class="rule-hint">Zuletzt abgeglichen: ${time}</span>`;
+        document.getElementById('cloud-msg').innerText = Cloud.state === 'syncing' ? '⏳ Wird abgeglichen …' : Cloud.message;
+        hint.innerText = !logged ? '☁️ Familienkonto: nicht angemeldet – Fortschritt nur auf diesem Gerät'
+            : Cloud.state === 'syncing' ? '☁️ Wird abgeglichen …'
+            : Cloud.state === 'offline' ? '☁️ Offline – wird später abgeglichen'
+            : Cloud.state === 'error' ? '☁️ Abgleich hat nicht geklappt – Details im Eltern-Bereich'
+            : `☁️ Im Familienkonto gespeichert · ${time}`;
+    }
+
+    function openCloudBox() {
+        const parents = document.getElementById('parents');
+        parents.open = true;
+        document.getElementById('cloud-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function cloudLogin() {
+        const email = document.getElementById('cloud-email').value.trim();
+        const pass = document.getElementById('cloud-pass').value;
+        const msg = document.getElementById('cloud-msg');
+        if (!email || !pass) { Cloud.message = 'Bitte E-Mail und Passwort eingeben.'; renderCloud(); return; }
+        const btn = document.getElementById('cloud-login-btn');
+        btn.disabled = true;
+        msg.innerText = '⏳ Anmelden …';
+        try {
+            await Cloud.login(email, pass);
+            document.getElementById('cloud-pass').value = '';
+            Cloud.message = '';
+            await Cloud.sync(true);
+        } catch (e) {
+            Cloud.message = e.offline ? 'Kein Internet – bitte später nochmal.'
+                : /invalid/i.test(e.message) ? '⚠️ E-Mail oder Passwort stimmt nicht.'
+                : /confirm/i.test(e.message) ? '⚠️ Die E-Mail-Adresse ist noch nicht bestätigt.'
+                : '⚠️ ' + e.message;
+        }
+        btn.disabled = false;
+        renderCloud();
+    }
+
+    function cloudLogout() {
+        if (!confirm('Auf diesem Gerät abmelden? Der Fortschritt bleibt hier gespeichert, wird aber nicht mehr abgeglichen.')) return;
+        Cloud.dropSession('');
+        Cloud.state = 'idle';
+        renderCloud();
+    }
+
     renderSetup();
+    renderCloud();
+    if (Cloud.enabled) {
+        if (Cloud.session) Cloud.sync();
+        // Beim Zurückkehren in die App und wenn wieder Internet da ist: abgleichen (nicht mitten im Spiel)
+        const idle = () => document.getElementById('game-screen').classList.contains('hidden');
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && idle() && Cloud.session) Cloud.sync(); });
+        window.addEventListener('online', () => { if (Cloud.session) Cloud.sync(); });
+    }
 
     // Offline-Unterstützung (nur wenn über eine Webseite geöffnet, nicht als Datei)
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
