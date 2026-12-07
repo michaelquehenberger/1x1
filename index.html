@@ -1833,13 +1833,27 @@
     // ================= Ton (wird im Browser erzeugt, keine Dateien nötig) =================
     const Sound = {
         ctx: null,
+        unlocked: false,
         init() {
+            // iPad/iPhone (ab iOS 17): Ton auch im Lautlos-Modus abspielen, wie bei einer Lern-App
+            try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
             if (!this.ctx) {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return;
                 try { this.ctx = new AC(); } catch (e) { return; }
             }
-            if (this.ctx.state === 'suspended') this.ctx.resume();
+            if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) {} }
+            // Ältere iPads geben den Ton erst frei, wenn innerhalb eines Antippens etwas abgespielt wurde
+            if (!this.unlocked) {
+                try {
+                    const buf = this.ctx.createBuffer(1, 1, 22050);
+                    const src = this.ctx.createBufferSource();
+                    src.buffer = buf;
+                    src.connect(this.ctx.destination);
+                    src.start(0);
+                    if (this.ctx.state === 'running') this.unlocked = true;
+                } catch (e) {}
+            }
         },
         ready() { return settings.sound && this.ctx && this.ctx.state !== 'closed'; },
         tone(freq, start, dur, type = 'sine', vol = 0.15, freqEnd = null) {
@@ -1914,7 +1928,10 @@
         }
     };
 
-    document.addEventListener('pointerdown', () => Sound.init());
+    // Freischalten bei jedem bewussten Antippen. Wichtig: am iPad zählt erst das LOSLASSEN des Fingers
+    // (touchend/pointerup/click) als Antippen, nicht das Berühren (pointerdown).
+    const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
+    UNLOCK_EVENTS.forEach(ev => document.addEventListener(ev, () => Sound.init(), { capture: true, passive: true }));
 
     // ================= Vorlesen (robust fürs iPad) =================
     // - Das iPad liest erst vor, nachdem einmal direkt durch Antippen vorgelesen wurde → "Freischalten"
@@ -1934,12 +1951,16 @@
                          de.find(v => /DE/i.test(v.lang)) || de[0] || null;
         },
         unlock() {
-            if (!this.supported || this.unlocked) return;
+            if (!this.supported || this.works === true) return;
+            if (speechSynthesis.speaking || speechSynthesis.pending) return;
             this.unlocked = true;
             try {
                 const u = new SpeechSynthesisUtterance(' ');
                 u.volume = 0;
+                this.unlocking = true;
+                u.onend = u.onerror = () => { this.unlocking = false; };
                 speechSynthesis.speak(u);
+                setTimeout(() => { this.unlocking = false; }, 1500);
             } catch (e) {}
         },
         stop() {
@@ -1968,7 +1989,9 @@
                 // Kein Start nach 2,5 s → das Gerät bleibt stumm
                 setTimeout(() => { if (my === this.token && !started && !speechSynthesis.speaking) fail('stumm'); }, 2500);
             };
-            if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); }
+            // Läuft nur das stille Freischalten, direkt hinten anstellen – so bleibt es "angetippt"
+            if (this.unlocking) go();
+            else if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); }
             else go();
         }
     };
@@ -1976,8 +1999,7 @@
     if (Speech.supported) {
         Speech.pickVoice();
         if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = () => Speech.pickVoice();
-        document.addEventListener('pointerdown', () => Speech.unlock());
-        document.addEventListener('keydown', () => Speech.unlock());
+        UNLOCK_EVENTS.forEach(ev => document.addEventListener(ev, () => Speech.unlock(), { capture: true, passive: true }));
     }
 
     function testSpeech() {
@@ -1985,13 +2007,14 @@
         const voice = Speech.voice ? `${Speech.voice.name} (${Speech.voice.lang})` : 'keine deutsche Stimme gefunden';
         if (!Speech.supported) { msg.innerText = '⚠️ Dieser Browser kann nicht vorlesen.'; return; }
         msg.innerText = `⏳ Teste … Stimme: ${voice}`;
+        Sound.init();
+        const sfx = Sound.ctx ? (Sound.ctx.state === 'running' ? 'Spielton bereit' : 'Spielton blockiert (' + Sound.ctx.state + ')') : 'kein Spielton';
+        if (settings.sound) Sound.goal();
         Speech.say('Hallo! So klingt die Vorlese-Stimme. Der Ball.', {
-            onstart: () => { msg.innerText = `✅ Vorlesen funktioniert. Stimme: ${voice}. Hörst du nichts? Dann Lautstärke und Lautlos-Modus prüfen.`; },
-            onfail: () => { msg.innerText = `⚠️ Das Gerät hat nicht vorgelesen. Stimme: ${voice}. Bitte Lautlos-Modus, Lautstärke und die deutsche Stimme prüfen (siehe Anleitung).`; }
+            onstart: () => { msg.innerText = `✅ Vorlesen funktioniert. Stimme: ${voice} · ${sfx}${settings.sound ? '' : ' · Spielton im Spiel ausgeschaltet (🔇)'}. Hörst du nichts? Dann Lautstärke und Bluetooth prüfen.`; },
+            onfail: () => { msg.innerText = `⚠️ Das Gerät hat nicht vorgelesen. Stimme: ${voice} · ${sfx}. Bitte Lautstärke, Lautlos-Modus und die deutsche Stimme prüfen (siehe Anleitung).`; }
         });
     }
-    document.addEventListener('keydown', () => Sound.init());
-
     function renderSoundBtn() {
         document.getElementById('sound-btn').innerText = settings.sound ? '🔊' : '🔇';
     }
