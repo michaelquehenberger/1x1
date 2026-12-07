@@ -137,7 +137,7 @@ Die so eingetragenen Wörter gelten nur auf diesem Gerät. Die mitgelieferten Li
 
 Im Eltern-Bereich gibt es **🔊 Vorlesen testen** – der Knopf zeigt, ob das Gerät vorliest und welche Stimme es verwendet. Hört man nichts, liegt es meist an einem dieser Punkte (iPad/iPhone):
 
-1. **Lautlos-Modus:** Im Kontrollzentrum (vom oberen rechten Rand nach unten wischen) die **Glocke** prüfen bzw. bei älteren Geräten den **Seitenschalter**. Im Lautlos-Modus bleiben Webseiten oft stumm.
+1. **Lautlos-Modus:** Im Kontrollzentrum (vom oberen rechten Rand nach unten wischen) die **Glocke** prüfen bzw. bei älteren Geräten den **Seitenschalter**. Ab iPadOS 17 spielt das Spiel auch im Lautlos-Modus Ton ab; bei älteren Versionen bleiben Webseiten im Lautlos-Modus stumm.
 2. **Lautstärke** hochdrehen – während das Spiel offen ist.
 3. **Bluetooth-Kopfhörer oder -Lautsprecher**, die noch verbunden sind, bekommen den Ton.
 4. **Deutsche Stimme fehlt:** Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → **Deutsch** → eine Stimme (z.B. „Anna“) laden. Danach die App einmal ganz schließen und neu öffnen.
